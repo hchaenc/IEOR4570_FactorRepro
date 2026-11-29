@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+.env
+.env.*
+!.env.example
+data/raw
+**/*api-key*
+**/*api_key*
+**/credentials*.json
+**/secrets
+**/*.pem
+**/*.key
