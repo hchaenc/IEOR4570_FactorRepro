@@ -1,0 +1,12 @@
+This file was created using the 202609 CRSP database.
+The annual TBill return is compounded from the monthly T-bill rates.
+
+,Mkt-RF,SMB,HML,RF
+200001,  -4.74,   4.43,  -1.88,   0.41
+200002,   2.45,  18.38,  -9.72,   0.43
+
+ Annual Factors: January-December 
+,Mkt-RF,SMB,HML,RF
+2000, -17.60,  -3.50,  44.88,   5.89
+
+Copyright 2026 Eugene F. Fama and Kenneth R. French

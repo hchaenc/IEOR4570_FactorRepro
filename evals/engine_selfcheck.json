@@ -1,0 +1,385 @@
+{
+  "ok": true,
+  "presets": [
+    {
+      "preset": "hml_2x3",
+      "start": "1926-07",
+      "end": "2026-09",
+      "n_months": 1203,
+      "mean_monthly": 0.3503,
+      "t_stat": 3.42,
+      "has_reference": true,
+      "passed": true,
+      "max_abs_error": 0.005000000000000782,
+      "reference_coverage": 1.0
+    },
+    {
+      "preset": "mom_2x3",
+      "start": "1927-01",
+      "end": "2026-09",
+      "n_months": 1197,
+      "mean_monthly": 0.6178,
+      "t_stat": 4.55,
+      "has_reference": true,
+      "passed": true,
+      "max_abs_error": 0.010000000000001785,
+      "reference_coverage": 1.0
+    },
+    {
+      "preset": "rmw_2x3",
+      "start": "1963-07",
+      "end": "2026-09",
+      "n_months": 759,
+      "mean_monthly": 0.2469,
+      "t_stat": 2.97,
+      "has_reference": true,
+      "passed": true,
+      "max_abs_error": 0.005000000000000782,
+      "reference_coverage": 1.0
+    },
+    {
+      "preset": "cma_2x3",
+      "start": "1963-07",
+      "end": "2026-09",
+      "n_months": 759,
+      "mean_monthly": 0.2444,
+      "t_stat": 3.25,
+      "has_reference": true,
+      "passed": true,
+      "max_abs_error": 0.0050000000000001155,
+      "reference_coverage": 1.0
+    },
+    {
+      "preset": "hml_2x3_ff5",
+      "start": "1926-07",
+      "end": "2026-09",
+      "n_months": 1203,
+      "mean_monthly": 0.3503,
+      "t_stat": 3.42,
+      "has_reference": true,
+      "passed": true,
+      "max_abs_error": 0.005000000000000782,
+      "reference_coverage": 0.6309226932668329
+    },
+    {
+      "preset": "st_rev_2x3",
+      "start": "1926-02",
+      "end": "2026-09",
+      "n_months": 1208,
+      "mean_monthly": 0.6272,
+      "t_stat": 6.29,
+      "has_reference": true,
+      "passed": true,
+      "max_abs_error": 0.010000000000001563,
+      "reference_coverage": 1.0
+    },
+    {
+      "preset": "lt_rev_2x3",
+      "start": "1931-01",
+      "end": "2026-09",
+      "n_months": 1149,
+      "mean_monthly": 0.2826,
+      "t_stat": 2.77,
+      "has_reference": true,
+      "passed": true,
+      "max_abs_error": 0.010000000000001563,
+      "reference_coverage": 1.0
+    },
+    {
+      "preset": "mom_decile_vw",
+      "start": "1927-01",
+      "end": "2026-09",
+      "n_months": 1197,
+      "mean_monthly": 1.1479,
+      "t_stat": 4.98,
+      "has_reference": false,
+      "passed": null,
+      "max_abs_error": null,
+      "reference_coverage": null
+    },
+    {
+      "preset": "mom_decile_ew",
+      "start": "1927-01",
+      "end": "2026-09",
+      "n_months": 1197,
+      "mean_monthly": 0.8497,
+      "t_stat": 3.88,
+      "has_reference": false,
+      "passed": null,
+      "max_abs_error": null,
+      "reference_coverage": null
+    }
+  ],
+  "error_cases": [
+    {
+      "preset": "hml_2x3",
+      "case": "wrong_direction",
+      "mistake": "long and short sides swapped (e.g. low minus high)",
+      "caught": true,
+      "diagnoses": [
+        "sign: correlation -1.00; long and short sides look swapped"
+      ]
+    },
+    {
+      "preset": "hml_2x3",
+      "case": "decimal_units",
+      "mistake": "returns divided by 100 (decimals instead of percent)",
+      "caught": true,
+      "diagnoses": [
+        "units: computed is ~1/100 of the reference (percent vs decimal?)"
+      ]
+    },
+    {
+      "preset": "hml_2x3",
+      "case": "shifted_dates",
+      "mistake": "every return labelled one month late (look-ahead / lag bug)",
+      "caught": true,
+      "diagnoses": [
+        "dates: computed looks labelled one month late; shifting it by -1 month gives correlation 1.00"
+      ]
+    },
+    {
+      "preset": "hml_2x3",
+      "case": "wrong_weights",
+      "mistake": "only big-stock portfolios used (small-stock legs dropped)",
+      "caught": true,
+      "diagnoses": [
+        "method: highly correlated but not equal; check weights, portfolios or sample window"
+      ]
+    },
+    {
+      "preset": "hml_2x3",
+      "case": "missing_month",
+      "mistake": "one month silently dropped from the output",
+      "caught": true,
+      "diagnoses": [
+        "1 reference months missing from computed series"
+      ]
+    },
+    {
+      "preset": "mom_2x3",
+      "case": "wrong_direction",
+      "mistake": "long and short sides swapped (e.g. low minus high)",
+      "caught": true,
+      "diagnoses": [
+        "sign: correlation -1.00; long and short sides look swapped"
+      ]
+    },
+    {
+      "preset": "mom_2x3",
+      "case": "decimal_units",
+      "mistake": "returns divided by 100 (decimals instead of percent)",
+      "caught": true,
+      "diagnoses": [
+        "units: computed is ~1/100 of the reference (percent vs decimal?)"
+      ]
+    },
+    {
+      "preset": "mom_2x3",
+      "case": "shifted_dates",
+      "mistake": "every return labelled one month late (look-ahead / lag bug)",
+      "caught": true,
+      "diagnoses": [
+        "dates: computed looks labelled one month late; shifting it by -1 month gives correlation 1.00"
+      ]
+    },
+    {
+      "preset": "mom_2x3",
+      "case": "wrong_weights",
+      "mistake": "only big-stock portfolios used (small-stock legs dropped)",
+      "caught": true,
+      "diagnoses": [
+        "method: highly correlated but not equal; check weights, portfolios or sample window"
+      ]
+    },
+    {
+      "preset": "mom_2x3",
+      "case": "missing_month",
+      "mistake": "one month silently dropped from the output",
+      "caught": true,
+      "diagnoses": [
+        "1 reference months missing from computed series"
+      ]
+    },
+    {
+      "preset": "rmw_2x3",
+      "case": "wrong_direction",
+      "mistake": "long and short sides swapped (e.g. low minus high)",
+      "caught": true,
+      "diagnoses": [
+        "sign: correlation -1.00; long and short sides look swapped"
+      ]
+    },
+    {
+      "preset": "rmw_2x3",
+      "case": "decimal_units",
+      "mistake": "returns divided by 100 (decimals instead of percent)",
+      "caught": true,
+      "diagnoses": [
+        "units: computed is ~1/100 of the reference (percent vs decimal?)"
+      ]
+    },
+    {
+      "preset": "rmw_2x3",
+      "case": "shifted_dates",
+      "mistake": "every return labelled one month late (look-ahead / lag bug)",
+      "caught": true,
+      "diagnoses": [
+        "dates: computed looks labelled one month late; shifting it by -1 month gives correlation 1.00"
+      ]
+    },
+    {
+      "preset": "rmw_2x3",
+      "case": "wrong_weights",
+      "mistake": "only big-stock portfolios used (small-stock legs dropped)",
+      "caught": true,
+      "diagnoses": [
+        "method: a different series (correlation 0.84); check the sorting variable, portfolios and weights"
+      ]
+    },
+    {
+      "preset": "rmw_2x3",
+      "case": "missing_month",
+      "mistake": "one month silently dropped from the output",
+      "caught": true,
+      "diagnoses": [
+        "1 reference months missing from computed series"
+      ]
+    },
+    {
+      "preset": "cma_2x3",
+      "case": "wrong_direction",
+      "mistake": "long and short sides swapped (e.g. low minus high)",
+      "caught": true,
+      "diagnoses": [
+        "sign: correlation -1.00; long and short sides look swapped"
+      ]
+    },
+    {
+      "preset": "cma_2x3",
+      "case": "decimal_units",
+      "mistake": "returns divided by 100 (decimals instead of percent)",
+      "caught": true,
+      "diagnoses": [
+        "units: computed is ~1/100 of the reference (percent vs decimal?)"
+      ]
+    },
+    {
+      "preset": "cma_2x3",
+      "case": "shifted_dates",
+      "mistake": "every return labelled one month late (look-ahead / lag bug)",
+      "caught": true,
+      "diagnoses": [
+        "dates: computed looks labelled one month late; shifting it by -1 month gives correlation 1.00"
+      ]
+    },
+    {
+      "preset": "cma_2x3",
+      "case": "wrong_weights",
+      "mistake": "only big-stock portfolios used (small-stock legs dropped)",
+      "caught": true,
+      "diagnoses": [
+        "method: highly correlated but not equal; check weights, portfolios or sample window"
+      ]
+    },
+    {
+      "preset": "cma_2x3",
+      "case": "missing_month",
+      "mistake": "one month silently dropped from the output",
+      "caught": true,
+      "diagnoses": [
+        "1 reference months missing from computed series"
+      ]
+    },
+    {
+      "preset": "st_rev_2x3",
+      "case": "wrong_direction",
+      "mistake": "long and short sides swapped (e.g. low minus high)",
+      "caught": true,
+      "diagnoses": [
+        "sign: correlation -1.00; long and short sides look swapped"
+      ]
+    },
+    {
+      "preset": "st_rev_2x3",
+      "case": "decimal_units",
+      "mistake": "returns divided by 100 (decimals instead of percent)",
+      "caught": true,
+      "diagnoses": [
+        "units: computed is ~1/100 of the reference (percent vs decimal?)"
+      ]
+    },
+    {
+      "preset": "st_rev_2x3",
+      "case": "shifted_dates",
+      "mistake": "every return labelled one month late (look-ahead / lag bug)",
+      "caught": true,
+      "diagnoses": [
+        "dates: computed looks labelled one month late; shifting it by -1 month gives correlation 1.00"
+      ]
+    },
+    {
+      "preset": "st_rev_2x3",
+      "case": "wrong_weights",
+      "mistake": "only big-stock portfolios used (small-stock legs dropped)",
+      "caught": true,
+      "diagnoses": [
+        "method: highly correlated but not equal; check weights, portfolios or sample window"
+      ]
+    },
+    {
+      "preset": "st_rev_2x3",
+      "case": "missing_month",
+      "mistake": "one month silently dropped from the output",
+      "caught": true,
+      "diagnoses": [
+        "1 reference months missing from computed series"
+      ]
+    },
+    {
+      "preset": "lt_rev_2x3",
+      "case": "wrong_direction",
+      "mistake": "long and short sides swapped (e.g. low minus high)",
+      "caught": true,
+      "diagnoses": [
+        "sign: correlation -1.00; long and short sides look swapped"
+      ]
+    },
+    {
+      "preset": "lt_rev_2x3",
+      "case": "decimal_units",
+      "mistake": "returns divided by 100 (decimals instead of percent)",
+      "caught": true,
+      "diagnoses": [
+        "units: computed is ~1/100 of the reference (percent vs decimal?)"
+      ]
+    },
+    {
+      "preset": "lt_rev_2x3",
+      "case": "shifted_dates",
+      "mistake": "every return labelled one month late (look-ahead / lag bug)",
+      "caught": true,
+      "diagnoses": [
+        "dates: computed looks labelled one month late; shifting it by -1 month gives correlation 1.00"
+      ]
+    },
+    {
+      "preset": "lt_rev_2x3",
+      "case": "wrong_weights",
+      "mistake": "only big-stock portfolios used (small-stock legs dropped)",
+      "caught": true,
+      "diagnoses": [
+        "method: highly correlated but not equal; check weights, portfolios or sample window"
+      ]
+    },
+    {
+      "preset": "lt_rev_2x3",
+      "case": "missing_month",
+      "mistake": "one month silently dropped from the output",
+      "caught": true,
+      "diagnoses": [
+        "1 reference months missing from computed series"
+      ]
+    }
+  ]
+}
