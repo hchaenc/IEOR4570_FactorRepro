@@ -1,0 +1,23 @@
+This file was created using the 202609 CRSP database.
+It contains value- and equal-weighted returns for portfolios formed on ME and BEME.
+
+Missing data are indicated by -99.99 or -999.
+
+
+  Average Value Weighted Returns -- Monthly
+,SMALL LoBM,ME1 BM2,SMALL HiBM,BIG LoBM,ME2 BM2,BIG HiBM
+200001,   1.0000,   2.0000,   3.0000,   4.0000,   5.0000,   6.0000
+200002,  -1.5000, -99.99,   0.5000,   2.2500,   1.0000,   0.7500
+200003,   0.1000,   0.2000,   0.3000,   0.4000,   0.5000,   0.6000
+
+  Average Equal Weighted Returns -- Monthly
+,SMALL LoBM,ME1 BM2,SMALL HiBM,BIG LoBM,ME2 BM2,BIG HiBM
+200001,  10.0000,  20.0000,  30.0000,  40.0000,  50.0000,  60.0000
+200002,  10.0000,  20.0000,  30.0000,  40.0000,  50.0000,  60.0000
+200003,  10.0000,  20.0000,  30.0000,  40.0000,  50.0000,  60.0000
+
+  Average Value Weighted Returns -- Annual
+,SMALL LoBM,ME1 BM2,SMALL HiBM,BIG LoBM,ME2 BM2,BIG HiBM
+2000,   5.0000,   5.0000,   5.0000,   5.0000,   5.0000,   5.0000
+
+Copyright 2026 Eugene F. Fama and Kenneth R. French
