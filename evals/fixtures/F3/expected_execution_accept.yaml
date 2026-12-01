@@ -1,0 +1,9 @@
+# Hand-verified expectation for F3 after the user accepts the approximation.
+fn_name: "mom_prior_vw"
+label_target: "C"
+approximation_count: 2
+legs:
+  - { column: "Small High", signed_weight: 0.5 }
+  - { column: "Big High",   signed_weight: 0.5 }
+  - { column: "Small Low",  signed_weight: -0.5 }
+  - { column: "Big Low",    signed_weight: -0.5 }

@@ -1,0 +1,11 @@
+# Stub engine output for F3 after acceptance. Even though the numbers match
+# the reference, the label stays C (approved approximation).
+execution_id: "F3-momentum-approx::kf_6port_prior_2_12_monthly"
+success: true
+reference_comparison:
+  mean_err_bps: 0.3
+  max_err_bps: 0.5
+  n_months: 12
+  missing_months: []
+failure_reason: null
+technical_failure: false

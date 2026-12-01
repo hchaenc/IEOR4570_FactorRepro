@@ -1,0 +1,32 @@
+# F3 - Ken French 6 portfolios formed on prior 2-12 returns (12-month window, skip 1).
+dataset_id: "kf_6port_prior_2_12_monthly"
+source_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"
+downloaded_at: "2026-11-22"
+sha256: "fixture-only-not-a-real-checksum"
+coverage_start: "2025-01"
+coverage_end: "2025-12"
+frequency: "monthly"
+units: "percent"
+missing_value_marks: [-99.99, -999.0]
+weighting: "value_weighted"
+grouping:
+  sort_variable: "prior_return"
+  n_groups: 6
+  breakpoints: "NYSE"
+  formation_window_months: 12
+  skip_months: 1
+  rebalance_frequency: "monthly"
+columns:
+  - { name: "Small High",   meaning: "small size, high prior return",   role: "sort_bucket" }
+  - { name: "Small Medium", meaning: "small size, medium prior return", role: "sort_bucket" }
+  - { name: "Small Low",    meaning: "small size, low prior return",    role: "sort_bucket" }
+  - { name: "Big High",     meaning: "big size, high prior return",     role: "sort_bucket" }
+  - { name: "Big Medium",   meaning: "big size, medium prior return",   role: "sort_bucket" }
+  - { name: "Big Low",      meaning: "big size, low prior return",      role: "sort_bucket" }
+tables_in_file:
+  - { name: "monthly_returns_value_weighted", header_row: 1 }
+  - { name: "number_of_firms", header_row: 20 }
+reference_series:
+  dataset_id: "kf_mom_factor_monthly"
+  definition_match: true
+notes_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"

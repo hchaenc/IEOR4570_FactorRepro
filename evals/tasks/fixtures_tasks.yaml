@@ -1,0 +1,36 @@
+# Development-only tasks running the C pipeline over fixtures F1-F4.
+# These are interface fixtures, NOT real experiment results. Real tasks
+# arrive via B6 (candidate papers) and use the same task schema; dev papers
+# and final-test papers stay separated.
+tasks:
+  - task_id: "T-F1"
+    fixture: "F1"
+    user_action: "none"          # exact match needs no confirmation
+    outcome_file: "computation_outcome.yaml"
+    expected_verdict: "exact"
+    expected_label: "A"
+    category: "direct_complete"
+
+  - task_id: "T-F2"
+    fixture: "F2"
+    user_action: "none"
+    outcome_file: null
+    expected_verdict: "needs_info"
+    expected_label: null         # no label expected: task stops at waiting_user
+    category: "info_missing"
+
+  - task_id: "T-F3"
+    fixture: "F3"
+    user_action: "accept"
+    outcome_file: "computation_outcome.yaml"
+    expected_verdict: "approximation_required"
+    expected_label: "C"
+    category: "method_diff"
+
+  - task_id: "T-F4"
+    fixture: "F4"
+    user_action: "none"
+    outcome_file: "computation_outcome.yaml"
+    expected_verdict: "exact"
+    expected_label: "FAILURE"
+    category: "reference_mismatch"

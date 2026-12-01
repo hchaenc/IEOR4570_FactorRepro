@@ -1,0 +1,6 @@
+# Unified environment for the three team members.
+# A frozen lock file (requirements.lock) is generated after the team aligns
+# on versions; for now these are the only runtime/test dependencies.
+pydantic>=2.7,<3
+PyYAML>=6.0
+pytest>=8.0

@@ -1,0 +1,29 @@
+# F2 - missing information: key fields unknown; the system must ask, never default.
+schema_version: "1"
+spec_id: "F2-hml-missing-info"
+source_paper:
+  title: "Value premia with unstated grouping details"
+  file: "fixtures/F2/paper_placeholder.pdf"
+  pages: [3]
+target_method: value_hml
+definition:
+  sort_variable: "size_then_book_to_market"
+  n_groups: 6
+  breakpoints: null          # unknown
+  weighting: null            # unknown
+  formation_window_months: null
+  skip_months: null
+  holding_months: null
+  rebalance_frequency: null  # unknown
+  market_universe: null      # unknown
+  direction: null            # unknown
+frequency: "unknown"
+evidence:
+  - field: n_groups
+    page: 3
+    quote: "six portfolios sorted on book-to-market"
+unknown_fields: [breakpoints, weighting, rebalance_frequency, frequency, market_universe, direction]
+critic_review:
+  performed: false
+  changes: []
+  reason: null

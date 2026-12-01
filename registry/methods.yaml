@@ -1,2 +1,79 @@
-# Owner: C. Paper methods -> datasets and construction functions.
-methods: {}
+# C-owned registry: how paper methods map onto data files and construction
+# functions, plus the matching rules and thresholds used by C1/C2.
+#
+# datasets.yaml and constructions.yaml belong to A (data pipeline); see
+# registry/README.md. This file is read by compatibility.py and compiler.py,
+# so matching logic stays here (config) instead of being hard-coded in Python.
+#
+# NOTE: market_universe and holding_months are extracted by B and stored on
+# the ResearchSpec, but no matching capability field exists yet, so they are
+# not compared. Add them here once A's datasets.yaml carries them.
+
+schema_version: "1"
+
+reference_comparison:
+  # Monthly error tolerance in basis points (decimal difference * 10000).
+  # Fixed before any run; never relaxed because results do not match.
+  tolerance_bps: 0.5
+
+match_rules:
+  # Unknown required fields are never treated as a match; they produce
+  # questions for the user instead (needs_info).
+  unknown_policy: needs_info
+
+  labels:
+    frequency: frequency
+    sort_variable: sort variable
+    n_groups: number of groups
+    breakpoints: grouping breakpoints
+    weighting: weighting scheme
+    formation_window_months: formation window (months)
+    skip_months: skipped months
+    rebalance_frequency: rebalancing frequency
+
+  severity_on_mismatch:
+    frequency: fatal
+    sort_variable: fatal
+    n_groups: confirmable
+    breakpoints: confirmable
+    weighting: confirmable
+    formation_window_months: confirmable
+    skip_months: confirmable
+    rebalance_frequency: confirmable
+
+  aliases:
+    sort_variable:
+      size_then_book_to_market:
+        - size_then_book_to_market
+        - size then book-to-market
+        - size_then_bm
+      book_to_market:
+        - book_to_market
+        - book-to-market
+        - bm
+        - b/m
+      prior_return:
+        - prior_return
+        - prior returns
+        - past_return
+        - momentum
+
+required_fields_by_method:
+  value_hml: [frequency, sort_variable, n_groups, breakpoints, weighting, rebalance_frequency]
+  momentum: [frequency, sort_variable, n_groups, weighting, formation_window_months, skip_months, rebalance_frequency]
+  _default: [frequency]
+  # profitability_rmw / investment_cma / reversals are added with data batch 2
+
+constructions:
+  value_hml:
+    fn_name: hml_2x3_vw
+    description: "HML = 0.5*(Small Value + Big Value) - 0.5*(Small Growth + Big Growth)"
+    legs:
+      long: ["SMALL Value", "BIG Value"]
+      short: ["SMALL Growth", "BIG Growth"]
+  momentum:
+    fn_name: mom_prior_vw
+    description: "MOM = 0.5*(Small High + Big High) - 0.5*(Small Low + Big Low)"
+    legs:
+      long: ["Small High", "Big High"]
+      short: ["Small Low", "Big Low"]

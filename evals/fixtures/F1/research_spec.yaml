@@ -1,0 +1,32 @@
+# F1 - exact match: standard Fama-French HML vs the Ken French 6 portfolios 2x3.
+schema_version: "1"
+spec_id: "F1-hml-exact"
+source_paper:
+  title: "Common Risk Factors in the Returns on Stocks and Bonds"
+  file: "fixtures/F1/paper_placeholder.pdf"
+  pages: [5, 6]
+target_method: value_hml
+definition:
+  sort_variable: "size_then_book_to_market"
+  n_groups: 6
+  breakpoints: "NYSE"
+  weighting: "value_weighted"
+  formation_window_months: null   # not applicable to a static value sort
+  skip_months: null
+  holding_months: null
+  rebalance_frequency: "monthly"
+  market_universe: "US common stocks"
+  direction: "long high book-to-market, short low book-to-market"
+frequency: "monthly"
+evidence:
+  - field: sort_variable
+    page: 5
+    quote: "formed on size and book-to-market equity"
+  - field: n_groups
+    page: 6
+    quote: "six portfolios from the 2x3 sorts"
+unknown_fields: []
+critic_review:
+  performed: false
+  changes: []
+  reason: null

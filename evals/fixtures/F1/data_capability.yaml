@@ -1,0 +1,32 @@
+# F1 - what A's data pipeline would report for the Ken French 6 portfolios 2x3.
+dataset_id: "kf_6port_2x3_bm_monthly"
+source_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"
+downloaded_at: "2026-11-22"
+sha256: "fixture-only-not-a-real-checksum"
+coverage_start: "2025-01"
+coverage_end: "2025-12"
+frequency: "monthly"
+units: "percent"
+missing_value_marks: [-99.99, -999.0]
+weighting: "value_weighted"
+grouping:
+  sort_variable: "size_then_book_to_market"
+  n_groups: 6
+  breakpoints: "NYSE"
+  formation_window_months: null
+  skip_months: null
+  rebalance_frequency: "monthly"
+columns:
+  - { name: "SMALL Value",   meaning: "small size, high book-to-market",    role: "sort_bucket" }
+  - { name: "SMALL Neutral", meaning: "small size, neutral book-to-market", role: "sort_bucket" }
+  - { name: "SMALL Growth",  meaning: "small size, low book-to-market",     role: "sort_bucket" }
+  - { name: "BIG Value",     meaning: "big size, high book-to-market",      role: "sort_bucket" }
+  - { name: "BIG Neutral",   meaning: "big size, neutral book-to-market",   role: "sort_bucket" }
+  - { name: "BIG Growth",    meaning: "big size, low book-to-market",       role: "sort_bucket" }
+tables_in_file:
+  - { name: "monthly_returns_value_weighted", header_row: 1 }
+  - { name: "number_of_firms", header_row: 20 }
+reference_series:
+  dataset_id: "kf_hml_factor_monthly"
+  definition_match: true
+notes_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"

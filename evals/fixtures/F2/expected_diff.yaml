@@ -1,0 +1,4 @@
+# Hand-verified expectation for F2: unknown required fields -> questions, no execution.
+verdict: "needs_info"
+min_questions: 4
+can_execute_without_confirmation: false

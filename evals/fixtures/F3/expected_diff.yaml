@@ -1,0 +1,4 @@
+# Hand-verified expectation for F3: two confirmable differences, user must confirm.
+verdict: "approximation_required"
+diff_fields: [n_groups, skip_months]
+can_execute_without_confirmation: false

@@ -1,0 +1,14 @@
+# Stub engine output for F1 (later replaced by A's real output).
+# monthly_returns entries are hand-checked: see fixtures/README.md.
+execution_id: "F1-hml-exact::kf_6port_2x3_bm_monthly"
+success: true
+monthly_returns:
+  - { month: "2025-01", return_percent: 0.6 }
+  - { month: "2025-03", return_percent: 0.7 }
+reference_comparison:
+  mean_err_bps: 0.2
+  max_err_bps: 0.4
+  n_months: 12
+  missing_months: []
+failure_reason: null
+technical_failure: false
