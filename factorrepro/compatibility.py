@@ -42,6 +42,7 @@ _SPEC_FIELDS = {
     "weighting": lambda spec: spec.definition.weighting,
     "formation_window_months": lambda spec: spec.definition.formation_window_months,
     "skip_months": lambda spec: spec.definition.skip_months,
+    "holding_months": lambda spec: spec.definition.holding_months,
     "rebalance_frequency": lambda spec: spec.definition.rebalance_frequency,
     "market_universe": lambda spec: spec.definition.market_universe,
 }
@@ -54,6 +55,7 @@ _CAP_FIELDS = {
     "weighting": lambda cap: cap.weighting,
     "formation_window_months": lambda cap: cap.grouping.formation_window_months,
     "skip_months": lambda cap: cap.grouping.skip_months,
+    "holding_months": lambda cap: cap.grouping.holding_months,
     "rebalance_frequency": lambda cap: cap.grouping.rebalance_frequency,
     "market_universe": lambda cap: None,  # no capability field yet
 }

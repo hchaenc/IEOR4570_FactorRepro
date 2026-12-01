@@ -40,6 +40,7 @@ def value_fields() -> dict:
         breakpoints=field("NYSE median; NYSE 30th and 70th BE/ME percentiles", "stated", 2, "NYSE breakpoints"),
         formation_start_lag=field(None, "unknown"), formation_end_lag=field(None, "unknown"),
         rebalancing=field("annually at the end of June", "stated", 2, "formed in June"),
+        holding_period_months=field(12, "inferred", 2, "held from July to June"),
         sample_start=field("1963-07", "stated", 2, "July 1963"), sample_end=field("1991-12", "stated", 2, "1991"),
     )
 
@@ -117,11 +118,13 @@ def test_jegadeesh_titman_style_paper_picks_ew_deciles_as_approximation():
         weighting=field("equal", "stated", 2, "equally weighted"),
         formation_start_lag=field(12, "stated", 2, "past 12 months"),
         formation_end_lag=field(1, "stated", 2, "past 12 months"),
+        holding_period_months=field(6, "stated", 2, "held for six months"),
         sample_start=field("1965-01", "stated", 2, "1965"), sample_end=field("1989-12", "stated", 2, "1989")))
     assert p["status"] == "approximate" and p["requires_confirmation"] and p["label_target"] == "C"
     assert p["execution"]["preset_id"] == "mom_decile_ew"
+    # the data re-forms portfolios monthly; JT hold each one for K=6 months (overlapping portfolios)
     assert {d["field"] for d in p["differences"] if d["severity"] == "approximation"} == \
-        {"formation_window_months", "skip_months"}
+        {"formation_window_months", "skip_months", "holding_months"}
     assert p["execution_spec"]["confirmation"]["status"] == "pending"
 
 

@@ -31,6 +31,7 @@ match_rules:
     weighting: weighting scheme
     formation_window_months: formation window (months)
     skip_months: skipped months
+    holding_months: holding period (months)
     rebalance_frequency: rebalancing frequency
 
   severity_on_mismatch:
@@ -41,6 +42,7 @@ match_rules:
     weighting: confirmable
     formation_window_months: confirmable
     skip_months: confirmable
+    holding_months: confirmable
     rebalance_frequency: confirmable
 
   aliases:

@@ -144,6 +144,7 @@ class Grouping(BaseModel):
     breakpoints: Optional[str] = None
     formation_window_months: Optional[int] = None
     skip_months: Optional[int] = None
+    holding_months: Optional[int] = None  # months each portfolio is held (1 = re-formed every month)
     rebalance_frequency: Optional[str] = None
 
 

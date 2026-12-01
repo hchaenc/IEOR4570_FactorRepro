@@ -57,6 +57,7 @@ datasets:
       weighting: value_weighted
       formation_window_months: null   # ranking window length; t-12..t-2 = 11 months
       skip_months: null
+      holding_months: 12   # formed each June, held for the next twelve months
       rebalance_frequency: annual
     columns:
       - SMALL LoBM
@@ -92,6 +93,7 @@ datasets:
       weighting: value_weighted
       formation_window_months: 11   # ranking window length; t-12..t-2 = 11 months
       skip_months: 1
+      holding_months: 1    # re-formed every month (no overlapping portfolios)
       rebalance_frequency: monthly
     columns:
       - SMALL LoPRIOR
@@ -175,6 +177,7 @@ datasets:
       weighting: value_weighted
       formation_window_months: null   # ranking window length; t-12..t-2 = 11 months
       skip_months: null
+      holding_months: 12   # formed each June, held for the next twelve months
       rebalance_frequency: annual
     columns:
       - SMALL LoOP
@@ -211,6 +214,7 @@ datasets:
       weighting: value_weighted
       formation_window_months: null   # ranking window length; t-12..t-2 = 11 months
       skip_months: null
+      holding_months: 12   # formed each June, held for the next twelve months
       rebalance_frequency: annual
     columns:
       - SMALL LoINV
@@ -246,6 +250,7 @@ datasets:
       weighting: value_weighted
       formation_window_months: 1   # ranking window length; t-12..t-2 = 11 months
       skip_months: 0
+      holding_months: 1    # re-formed every month (no overlapping portfolios)
       rebalance_frequency: monthly
     columns:
       - SMALL LoPRIOR
@@ -281,6 +286,7 @@ datasets:
       weighting: value_weighted
       formation_window_months: 48   # ranking window length; t-12..t-2 = 11 months
       skip_months: 12
+      holding_months: 1    # re-formed every month (no overlapping portfolios)
       rebalance_frequency: monthly
     columns:
       - SMALL LoPRIOR
@@ -317,6 +323,7 @@ datasets:
       weighting: value_weighted
       formation_window_months: 11   # ranking window length; t-12..t-2 = 11 months
       skip_months: 1
+      holding_months: 1    # re-formed every month (no overlapping portfolios)
       rebalance_frequency: monthly
     columns:
       - Lo PRIOR
@@ -361,6 +368,7 @@ datasets:
       weighting: equal_weighted
       formation_window_months: 11   # ranking window length; t-12..t-2 = 11 months
       skip_months: 1
+      holding_months: 1    # re-formed every month (no overlapping portfolios)
       rebalance_frequency: monthly
     columns:
       - Lo PRIOR
