@@ -1,9 +1,9 @@
 """End-to-end runs of the C pipeline over fixtures F1-F4."""
 
 from evals.runner import run_c_pipeline
-from loaders import load_cap, load_outcome, load_rules, load_spec
-from schemas import Verdict
-from state import Step
+from tests.loaders import load_cap, load_outcome, load_rules, load_spec
+from factorrepro.schemas import Verdict
+from factorrepro.state import Step
 
 
 def test_f1_end_to_end_exact_to_label_a():

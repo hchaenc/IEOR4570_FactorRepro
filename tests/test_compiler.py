@@ -2,10 +2,10 @@
 
 import pytest
 
-from compatibility import check_compatibility
-from compiler import CompilerError, compile_execution
-from loaders import load_cap, load_rules, load_spec
-from schemas import Confirmation, compute_spec_hash
+from factorrepro.compatibility import check_compatibility
+from factorrepro.compiler import CompilerError, compile_execution
+from tests.loaders import load_cap, load_rules, load_spec
+from factorrepro.schemas import Confirmation, compute_spec_hash
 
 
 def _exact_path(fixture):
@@ -20,7 +20,7 @@ def test_f1_compiles_with_zero_sum_legs():
     assert execution.label_target == "A"
     assert execution.table_name == "monthly_returns_value_weighted"
     assert abs(sum(l.signed_weight for l in execution.construction.legs)) < 1e-9
-    assert execution.unit_conversion == "percent_to_decimal"
+    assert execution.unit_conversion == "none"  # engine stays in percent
     assert execution.approximations == []
     assert execution.date_range.start == cap.coverage_start
     assert execution.confirmation.status == "not_required"

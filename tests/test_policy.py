@@ -1,8 +1,8 @@
 """C3 labeling policy: labels A/B/C/D, technical errors, failure retention."""
 
-from loaders import load_outcome
-from policy import assign_label
-from schemas import Verdict
+from tests.loaders import load_outcome
+from factorrepro.policy import assign_label
+from factorrepro.schemas import Verdict
 
 
 def test_exact_within_tolerance_is_a():

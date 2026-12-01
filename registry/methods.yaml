@@ -12,9 +12,11 @@
 schema_version: "1"
 
 reference_comparison:
-  # Monthly error tolerance in basis points (decimal difference * 10000).
+  # Monthly error tolerance in basis points (|computed - reference| in percent * 100).
   # Fixed before any run; never relaxed because results do not match.
-  tolerance_bps: 0.5
+  # Must equal A's engine/reference.py DEFAULT_TOL_PCT (0.02 percent = 2 bps): the official series
+  # are published rounded to 0.01 percent, so a correct 2x3 rebuild can be off by up to ~1 bp.
+  tolerance_bps: 2.0
 
 match_rules:
   # Unknown required fields are never treated as a match; they produce
@@ -61,9 +63,26 @@ match_rules:
 required_fields_by_method:
   value_hml: [frequency, sort_variable, n_groups, breakpoints, weighting, rebalance_frequency]
   momentum: [frequency, sort_variable, n_groups, weighting, formation_window_months, skip_months, rebalance_frequency]
+  profitability_rmw: [frequency, sort_variable, n_groups, weighting]
+  investment_cma: [frequency, sort_variable, n_groups, weighting]
+  short_reversal: [frequency, sort_variable, n_groups, weighting]
+  long_reversal: [frequency, sort_variable, n_groups, weighting, formation_window_months, skip_months]
   _default: [frequency]
-  # profitability_rmw / investment_cma / reversals are added with data batch 2
 
+# Real data: which of A's presets (registry/constructions.yaml) can implement each method, in order of
+# preference. C checks the paper against every candidate's DataCapability and keeps the best verdict
+# (exact > approximation_required > needs_info > not_feasible; ties: fewer differences, then list order).
+# Legs then come from A's preset, so column names are never invented here.
+presets_by_method:
+  value_hml: [hml_2x3]
+  momentum: [mom_2x3, mom_decile_vw, mom_decile_ew]
+  profitability_rmw: [rmw_2x3]
+  investment_cma: [cma_2x3]
+  short_reversal: [st_rev_2x3]
+  long_reversal: [lt_rev_2x3]
+
+# Column-pattern templates, used only when no A preset applies (the offline fixtures in evals/fixtures,
+# whose made-up column names do not exist in the real snapshot).
 constructions:
   value_hml:
     fn_name: hml_2x3_vw

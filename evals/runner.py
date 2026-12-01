@@ -21,17 +21,17 @@ if str(ROOT) not in sys.path:
 
 import yaml
 
-from compatibility import check_compatibility, load_rules
-from compiler import CompilerError, compile_execution
-from policy import assign_label
-from schemas import (
+from factorrepro.compatibility import check_compatibility, load_rules
+from factorrepro.compiler import CompilerError, compile_execution
+from factorrepro.policy import assign_label
+from factorrepro.schemas import (
     ComputationOutcome,
     DataCapability,
     ResearchSpec,
     Verdict,
     compute_spec_hash,
 )
-from state import Step, TaskState
+from factorrepro.state import Step, TaskState
 
 FIXTURES_DIR = ROOT / "evals" / "fixtures"
 TASKS_FILE = ROOT / "evals" / "tasks" / "fixtures_tasks.yaml"

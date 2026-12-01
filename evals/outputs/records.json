@@ -14,7 +14,7 @@
       "correct": true,
       "failure_step": null,
       "notes": [
-        "mean error 0.200 bps, max error 0.400 bps, tolerance 0.5 bps, 12 months compared"
+        "mean error 0.200 bps, max error 0.400 bps, tolerance 2.0 bps, 12 months compared"
       ]
     },
     {

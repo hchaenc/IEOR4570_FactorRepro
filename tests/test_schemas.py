@@ -3,8 +3,8 @@
 import pytest
 from pydantic import ValidationError
 
-from loaders import load_spec
-from schemas import Construction, Leg, ResearchSpec, compute_spec_hash, is_unknown
+from tests.loaders import load_spec
+from factorrepro.schemas import Construction, Leg, ResearchSpec, compute_spec_hash, is_unknown
 
 
 def test_fixture_specs_validate():

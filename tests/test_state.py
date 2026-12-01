@@ -2,7 +2,7 @@
 
 import pytest
 
-from state import InvalidTransition, Step, TaskState
+from factorrepro.state import InvalidTransition, Step, TaskState
 
 
 def _state() -> TaskState:

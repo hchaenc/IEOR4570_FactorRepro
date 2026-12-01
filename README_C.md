@@ -10,45 +10,60 @@ Full implementation plan: `../FactorRepro_C_IMPLEMENTATION_PLAN.md`
 ## Layout
 
 ```
-schemas.py            public data models (ResearchSpec / DataCapability /
-                      DiffReport / ExecutionSpec / ComputationOutcome / labels)
-compatibility.py      C1: field-by-field spec-vs-data comparison -> DiffReport
-compiler.py           C2: approved match -> ExecutionSpec (never invents columns)
-policy.py             C3: result labels (A/B/C/D/FAILURE/TECHNICAL_ERROR)
-state.py              C3: task state machine + confirmation lifecycle
-registry/methods.yaml C-owned matching rules, aliases, constructions, tolerance
-evals/                C4/C5: fixtures, task definitions, batch runner, reports
-tests/                pytest suite (40 tests)
-Dockerfile, ci.yml    C6 skeleton (build/deploy waits for B's app.py)
+factorrepro/schemas.py         public data models (ResearchSpec / DataCapability / DiffReport /
+                               ExecutionSpec / ComputationOutcome / labels)
+factorrepro/compatibility.py   C1: field-by-field spec-vs-data comparison -> DiffReport
+factorrepro/compiler.py        C2: approved match -> ExecutionSpec (never invents columns);
+                               plan_execution(): the real-data entry point B's orchestrator calls
+factorrepro/bridge.py          B's paper table (research_spec.py) -> C's ResearchSpec
+factorrepro/policy.py          C3: result labels (A/B/C/D/FAILURE/TECHNICAL_ERROR)
+factorrepro/state.py           C3: task state machine + confirmation lifecycle
+registry/methods.yaml          C-owned matching rules, aliases, required fields, candidate presets,
+                               fixture construction templates, tolerance
+evals/                         C4/C5: fixtures, task definitions, batch runner, reports
+tests/                         pytest suite (test_compatibility, test_compiler, test_policy,
+                               test_schemas, test_state, test_pipeline_fixtures, test_integration)
 ```
+
+A-side pieces C relies on: `factorrepro/engine/capability.py` builds a `DataCapability` from
+`registry/datasets.yaml` (its `capability` block) and the snapshot manifest;
+`factorrepro/engine/execute.py` runs an `ExecutionSpec` and returns a `ComputationOutcome`.
 
 ## Run
 
 ```bash
-python -m pytest -q          # 40 tests, all green
-python -m evals.runner       # batch-runs F1-F4, writes evals/outputs/
+uv run pytest -q             # whole project (A, B, C)
+uv run python -m evals.runner  # batch-runs F1-F4, writes evals/outputs/
 ```
 
-## Interfaces (agreed at the day-1 meeting)
+## Interfaces
 
 ```python
-# B calls, after its extractor produced a ResearchSpec:
-from compatibility import check_compatibility, load_rules
+# Real data, from B's orchestrator (factorrepro/orchestrator.py -> plan()):
+from factorrepro.compiler import plan_execution
+plan = plan_execution(b_research_spec, start=None, end=None)
+# -> {"status": exact | approximate | needs_information | unsupported, "differences", "missing",
+#     "execution": {"preset_id", "dataset_id", "legs": [{"column", "weight"}], "start", "end"},
+#     "requires_confirmation", "explanation", "candidates", "label_target", "execution_spec"}
+# Every candidate preset in methods.yaml `presets_by_method` is checked; the best verdict wins.
+
+# Lower level (fixtures, evals):
+from factorrepro.compatibility import check_compatibility, load_rules
 report = check_compatibility(spec, capability, load_rules())
-
-# Orchestrator (B) triggers, after the user confirmed where required:
-from compiler import compile_execution
-execution = compile_execution(spec, capability, report, confirmation, rules)
-# CompilerError means "no executable plan" — the message states the reason
-# (missing info / fatal gap / unconfirmed or stale approximation).
-
-# A returns, then C labels:
-from policy import assign_label
+from factorrepro.compiler import compile_execution
+execution = compile_execution(spec, capability, report, confirmation, rules, preset_id=None)
+from factorrepro.engine.execute import run_execution_spec
+outcome, payload = run_execution_spec(execution)
+from factorrepro.policy import assign_label
 label_result = assign_label(report.verdict, outcome, rules["reference_comparison"]["tolerance_bps"])
-
-# State machine for the whole flow (B can render `state.history`):
-from state import TaskState, Step
 ```
+
+Units and tolerance: the engine and the official series are in percent per month; no unit conversion is
+applied. Tolerance is 2 bps (0.02 percent), the same as `engine/reference.py` DEFAULT_TOL_PCT; a test
+checks they agree.
+
+Sample window: the paper's sample is run as stated; if the data does not cover it, the clipped window
+is a confirmable difference. Dates the user types in override the paper's and are clipped with a note.
 
 ## Behavior guarantees
 
@@ -63,9 +78,9 @@ from state import TaskState, Step
 
 ## Status and waits
 
-- C1/C2/C3 done against fixtures F1–F4; re-verify against real inputs once
-  A1's `datasets.yaml`/`constructions.yaml` and B2's real ResearchSpec output land.
+- C1/C2/C3 run against fixtures F1–F4 and against the real snapshot through
+  `plan_execution` (tests/test_integration.py).
 - C4 runner covers fixtures; the ~24-task set arrives via B6 (dev vs final
   test papers stay separated; gold answers reviewed by A/B).
-- C6: CI runs tests; Docker build/deploy waits for B's app.py skeleton.
+- C6: CI runs the whole suite with uv (same lock file as the Docker image).
 - Not implemented here by design: PDF handling, web UI, engine (all B/A).

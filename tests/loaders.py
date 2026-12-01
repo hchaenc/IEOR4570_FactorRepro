@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from schemas import ComputationOutcome, DataCapability, ResearchSpec
+from factorrepro.schemas import ComputationOutcome, DataCapability, ResearchSpec
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "evals" / "fixtures"
@@ -30,6 +30,6 @@ def load_outcome(fixture: str, filename: str = "computation_outcome.yaml") -> Co
 
 
 def load_rules() -> dict:
-    from compatibility import load_rules as _load_rules
+    from factorrepro.compatibility import load_rules as _load_rules
 
     return _load_rules()

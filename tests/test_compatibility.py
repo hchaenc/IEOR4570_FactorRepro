@@ -1,8 +1,8 @@
 """C1 checks: verdicts, unknown handling, severity mapping, aliases."""
 
-from loaders import load_cap, load_rules, load_spec
-from compatibility import check_compatibility
-from schemas import DiffSeverity, Verdict
+from tests.loaders import load_cap, load_rules, load_spec
+from factorrepro.compatibility import check_compatibility
+from factorrepro.schemas import DiffSeverity, Verdict
 
 
 def test_f1_exact():
