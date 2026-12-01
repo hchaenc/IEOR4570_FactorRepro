@@ -50,6 +50,14 @@ datasets:
       breakpoints: NYSE median ME; NYSE 30th and 70th percentiles of BE/ME
       weighting: value
       rebalancing: annually, end of June
+    capability:   # what C's matcher compares against (factorrepro/schemas.py DataCapability)
+      sort_variable: size_then_book_to_market
+      n_groups: 6
+      breakpoints: NYSE
+      weighting: value_weighted
+      formation_window_months: null   # ranking window length; t-12..t-2 = 11 months
+      skip_months: null
+      rebalance_frequency: annual
     columns:
       - SMALL LoBM
       - ME1 BM2
@@ -77,6 +85,14 @@ datasets:
       breakpoints: NYSE median ME; NYSE 30th and 70th percentiles of prior (2-12) return
       weighting: value
       rebalancing: monthly
+    capability:   # what C's matcher compares against (factorrepro/schemas.py DataCapability)
+      sort_variable: size_then_prior_return
+      n_groups: 6
+      breakpoints: NYSE
+      weighting: value_weighted
+      formation_window_months: 11   # ranking window length; t-12..t-2 = 11 months
+      skip_months: 1
+      rebalance_frequency: monthly
     columns:
       - SMALL LoPRIOR
       - ME1 PRIOR2
@@ -152,6 +168,14 @@ datasets:
       weighting: value
       rebalancing: annually, end of June
     note: OP = (sales - COGS - SG&A - interest expense) / book equity, last fiscal year end of the prior calendar year
+    capability:   # what C's matcher compares against (factorrepro/schemas.py DataCapability)
+      sort_variable: size_then_profitability
+      n_groups: 6
+      breakpoints: NYSE
+      weighting: value_weighted
+      formation_window_months: null   # ranking window length; t-12..t-2 = 11 months
+      skip_months: null
+      rebalance_frequency: annual
     columns:
       - SMALL LoOP
       - ME1 OP2
@@ -180,6 +204,14 @@ datasets:
       weighting: value
       rebalancing: annually, end of June
     note: INV = change in total assets from fiscal year t-2 to t-1, divided by t-2 total assets; low = conservative
+    capability:   # what C's matcher compares against (factorrepro/schemas.py DataCapability)
+      sort_variable: size_then_investment
+      n_groups: 6
+      breakpoints: NYSE
+      weighting: value_weighted
+      formation_window_months: null   # ranking window length; t-12..t-2 = 11 months
+      skip_months: null
+      rebalance_frequency: annual
     columns:
       - SMALL LoINV
       - ME1 INV2
@@ -207,6 +239,14 @@ datasets:
       breakpoints: NYSE median ME (end of previous month); NYSE 30th and 70th percentiles of prior return
       weighting: value
       rebalancing: monthly
+    capability:   # what C's matcher compares against (factorrepro/schemas.py DataCapability)
+      sort_variable: size_then_prior_return
+      n_groups: 6
+      breakpoints: NYSE
+      weighting: value_weighted
+      formation_window_months: 1   # ranking window length; t-12..t-2 = 11 months
+      skip_months: 0
+      rebalance_frequency: monthly
     columns:
       - SMALL LoPRIOR
       - ME1 PRIOR2
@@ -234,6 +274,14 @@ datasets:
       breakpoints: NYSE median ME (end of previous month); NYSE 30th and 70th percentiles of prior return
       weighting: value
       rebalancing: monthly
+    capability:   # what C's matcher compares against (factorrepro/schemas.py DataCapability)
+      sort_variable: size_then_prior_return
+      n_groups: 6
+      breakpoints: NYSE
+      weighting: value_weighted
+      formation_window_months: 48   # ranking window length; t-12..t-2 = 11 months
+      skip_months: 12
+      rebalance_frequency: monthly
     columns:
       - SMALL LoPRIOR
       - ME1 PRIOR2
@@ -262,6 +310,14 @@ datasets:
       breakpoints: NYSE deciles of prior return
       weighting: value
       rebalancing: monthly
+    capability:   # what C's matcher compares against (factorrepro/schemas.py DataCapability)
+      sort_variable: prior_return
+      n_groups: 10
+      breakpoints: NYSE
+      weighting: value_weighted
+      formation_window_months: 11   # ranking window length; t-12..t-2 = 11 months
+      skip_months: 1
+      rebalance_frequency: monthly
     columns:
       - Lo PRIOR
       - PRIOR 2
@@ -298,6 +354,14 @@ datasets:
       breakpoints: NYSE deciles of prior return
       weighting: equal
       rebalancing: monthly
+    capability:   # what C's matcher compares against (factorrepro/schemas.py DataCapability)
+      sort_variable: prior_return
+      n_groups: 10
+      breakpoints: NYSE
+      weighting: equal_weighted
+      formation_window_months: 11   # ranking window length; t-12..t-2 = 11 months
+      skip_months: 1
+      rebalance_frequency: monthly
     columns:
       - Lo PRIOR
       - PRIOR 2

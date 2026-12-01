@@ -1,0 +1,5 @@
+# Hand-verified expectation for F1 (exact match).
+verdict: "exact"
+diffs: []
+questions: []
+can_execute_without_confirmation: true

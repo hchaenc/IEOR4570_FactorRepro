@@ -1,0 +1,11 @@
+# Stub engine output for F4: computation "succeeds" but the reference
+# comparison exceeds the pre-agreed tolerance (max 4.3 bps > 0.5 bps).
+execution_id: "F4-hml-reference-mismatch::kf_6port_2x3_bm_monthly"
+success: true
+reference_comparison:
+  mean_err_bps: 2.1
+  max_err_bps: 4.3
+  n_months: 10
+  missing_months: ["2025-11", "2025-12"]
+failure_reason: null
+technical_failure: false

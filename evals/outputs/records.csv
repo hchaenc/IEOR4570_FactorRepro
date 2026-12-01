@@ -1,0 +1,5 @@
+task_id,fixture,category,expected_verdict,verdict,expected_label,label,executed,approximations,final_step,correct,failure_step,notes
+T-F1,F1,direct_complete,exact,exact,A,A,True,0,labeled,True,,"['mean error 0.200 bps, max error 0.400 bps, tolerance 2.0 bps, 12 months compared']"
+T-F2,F2,info_missing,needs_info,needs_info,,,False,0,waiting_user,True,,[]
+T-F3,F3,method_diff,approximation_required,approximation_required,C,C,True,2,labeled,True,,[]
+T-F4,F4,reference_mismatch,exact,exact,FAILURE,FAILURE,True,0,labeled,True,,"['2 month(s) missing from the comparison: 2025-11, 2025-12']"

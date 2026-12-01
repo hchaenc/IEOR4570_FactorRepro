@@ -1,0 +1,101 @@
+{
+  "records": [
+    {
+      "task_id": "T-F1",
+      "fixture": "F1",
+      "category": "direct_complete",
+      "expected_verdict": "exact",
+      "verdict": "exact",
+      "expected_label": "A",
+      "label": "A",
+      "executed": true,
+      "approximations": 0,
+      "final_step": "labeled",
+      "correct": true,
+      "failure_step": null,
+      "notes": [
+        "mean error 0.200 bps, max error 0.400 bps, tolerance 2.0 bps, 12 months compared"
+      ]
+    },
+    {
+      "task_id": "T-F2",
+      "fixture": "F2",
+      "category": "info_missing",
+      "expected_verdict": "needs_info",
+      "verdict": "needs_info",
+      "expected_label": null,
+      "label": null,
+      "executed": false,
+      "approximations": 0,
+      "final_step": "waiting_user",
+      "correct": true,
+      "failure_step": null,
+      "notes": []
+    },
+    {
+      "task_id": "T-F3",
+      "fixture": "F3",
+      "category": "method_diff",
+      "expected_verdict": "approximation_required",
+      "verdict": "approximation_required",
+      "expected_label": "C",
+      "label": "C",
+      "executed": true,
+      "approximations": 2,
+      "final_step": "labeled",
+      "correct": true,
+      "failure_step": null,
+      "notes": []
+    },
+    {
+      "task_id": "T-F4",
+      "fixture": "F4",
+      "category": "reference_mismatch",
+      "expected_verdict": "exact",
+      "verdict": "exact",
+      "expected_label": "FAILURE",
+      "label": "FAILURE",
+      "executed": true,
+      "approximations": 0,
+      "final_step": "labeled",
+      "correct": true,
+      "failure_step": null,
+      "notes": [
+        "2 month(s) missing from the comparison: 2025-11, 2025-12"
+      ]
+    }
+  ],
+  "summary": {
+    "n_tasks": 4,
+    "counts_by_label": {
+      "A": 1,
+      "none": 1,
+      "C": 1,
+      "FAILURE": 1
+    },
+    "counts_by_verdict": {
+      "exact": 2,
+      "needs_info": 1,
+      "approximation_required": 1
+    },
+    "counts_by_category": {
+      "direct_complete": 1,
+      "info_missing": 1,
+      "method_diff": 1,
+      "reference_mismatch": 1
+    },
+    "label_accuracy": {
+      "correct": 3,
+      "denominator": 3,
+      "value": 1.0
+    },
+    "failures": [
+      {
+        "task_id": "T-F4",
+        "verdict": "exact",
+        "label": "FAILURE",
+        "final_step": "labeled"
+      }
+    ]
+  }
+}

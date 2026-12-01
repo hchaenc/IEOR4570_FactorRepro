@@ -1,0 +1,33 @@
+# F3 - same method name, different definitions (5 groups vs 6; skip 0 vs 1).
+# The user must approve the approximation before anything executes.
+schema_version: "1"
+spec_id: "F3-momentum-approx"
+source_paper:
+  title: "On the profitability of cross-sectional momentum"
+  file: "fixtures/F3/paper_placeholder.pdf"
+  pages: [4, 7]
+target_method: momentum
+definition:
+  sort_variable: "prior_return"
+  n_groups: 5               # paper wants quintile momentum
+  breakpoints: "NYSE"
+  weighting: "value_weighted"
+  formation_window_months: 12
+  skip_months: 0            # paper skips no month after the formation window
+  holding_months: 1
+  rebalance_frequency: "monthly"
+  market_universe: "US common stocks"
+  direction: "long past winners, short past losers"
+frequency: "monthly"
+evidence:
+  - field: skip_months
+    page: 4
+    quote: "portfolios are formed on the past 12 months of returns, with no skip"
+  - field: n_groups
+    page: 7
+    quote: "quintile portfolios"
+unknown_fields: []
+critic_review:
+  performed: false
+  changes: []
+  reason: null
