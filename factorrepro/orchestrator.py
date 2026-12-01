@@ -173,6 +173,9 @@ def _engine_compute(execution: dict) -> dict:
         from factorrepro.engine import constructions, metrics, reference
     except ImportError as e:  # A's branch not merged yet
         raise RuntimeError(f"computation engine not available ({e}); merge A's engine first") from e
+    if not hasattr(constructions, "compute_long_short"):  # only the empty skeleton is present
+        raise RuntimeError("computation engine not available: factorrepro/engine is still the empty "
+                           "skeleton; merge A's engine (branch a-french-data) first")
     start, end = execution.get("start"), execution.get("end")
     if execution.get("preset_id"):
         ls = constructions.spec_from_preset(execution["preset_id"], start=start, end=end)
