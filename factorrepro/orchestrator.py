@@ -246,6 +246,9 @@ def report_text(spec: ResearchSpec, plan_out: dict, payload: dict | None, label:
                              f"{len(ref['missing_in_computed'])} missing -> {'PASS' if ref['passed'] else 'FAIL'}.")
             for dg in ref.get("diagnoses") or []:
                 lines.append(f"  - {dg}")
+            if plan_out.get("status") == "approximate":
+                lines.append("  This check validates the substitute construction that was run, not the paper's "
+                             "own method; the paper's numbers were not reproduced.")
         else:
             lines.append("No official series with the same definition; result is not externally verified.")
     for n in notes:
