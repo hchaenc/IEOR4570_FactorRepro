@@ -80,3 +80,11 @@ def test_pages_are_stored_and_reloaded(paper, workdir):
     assert again.pages == paper.pages and again.appendix_start == 5
     assert retrieval.load_paper("../../etc") is None
     assert retrieval.load_paper("0" * 16) is None
+
+
+def test_verify_quote_tolerates_ocr_typos_but_not_changed_numbers(paper):
+    # page 5 says: "prior returns from month t-12 to t-2, using the NYSE 30th and 70th percentiles"
+    assert retrieval.verify_quote(paper, 5, "prior retums from montb t-12 to t-2, using tbe NYSE 30th and 70th percentiles")
+    assert not retrieval.verify_quote(paper, 5, "prior retums from montb t-6 to t-1, using tbe NYSE 30th and 70th percentiles")
+    assert not retrieval.verify_quote(paper, 5, "prior returns from month t-12 to t-2, using the NYSE 20th and 80th percentiles")
+    assert not retrieval.verify_quote(paper, 4, "prior retums from montb t-12 to t-2, using tbe NYSE 30th and 70th percentiles")

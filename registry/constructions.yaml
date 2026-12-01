@@ -1,2 +1,135 @@
-# Owner: A. One entry per calculation function: required columns, weights, direction.
-constructions: {}
+# Owner: A. Calculation templates the engine can run, and named presets built from them.
+# C maps a paper's method to a preset, or builds an equivalent LongShortSpec (engine/constructions.py).
+# `reference` names the official series a preset should be checked against. Only engine/reference.py
+# reads it, after the computation; engine/constructions.py never loads reference data.
+
+templates:
+  long_short_2x3:
+    description: >
+      Zero-cost long-short on a 2x3 independent sort of size (small/big) by one characteristic
+      (low/mid/high): 1/2 (small long + big long) - 1/2 (small short + big short). The middle group is
+      not used. Columns are looked up from the dataset's column_groups in datasets.yaml.
+    inputs:
+      dataset: a portfolio dataset whose column_groups have size and the characteristic
+      characteristic: book_to_market | prior_return
+      direction: high_minus_low | low_minus_high
+    weighting_within_portfolios: inherited from the dataset (value-weighted for all current datasets)
+    units: percent per month
+
+  extreme_spread:
+    description: >
+      Top group minus bottom group of a one-way sort (e.g. decile 10 - decile 1), weights +1 / -1.
+      The dataset's column_groups give each column an integer rank (1 = lowest).
+    inputs:
+      dataset: a portfolio dataset whose column_groups rank the characteristic 1..N
+      characteristic: prior_return
+      direction: high_minus_low | low_minus_high
+    weighting_within_portfolios: inherited from the dataset (value or equal; see datasets.yaml)
+    units: percent per month
+
+  custom_legs:
+    description: >
+      Any weighted combination of one dataset's columns, listed explicitly under `legs`
+      ([{column, weight}]). Long weights must sum to +1 and short weights to -1.
+    units: percent per month
+
+presets:
+  hml_2x3:
+    template: long_short_2x3
+    dataset: port6_size_bm_vw_monthly
+    characteristic: book_to_market
+    direction: high_minus_low
+    description: Fama-French HML (value minus growth).
+    reference: {dataset: ff3_factors_monthly, column: HML}
+
+  mom_2x3:
+    template: long_short_2x3
+    dataset: port6_size_prior12_2_vw_monthly
+    characteristic: prior_return
+    direction: high_minus_low
+    description: Fama-French momentum (winners minus losers, prior return t-12 to t-2).
+    reference: {dataset: ff_momentum_monthly, column: Mom}
+
+  rmw_2x3:
+    template: long_short_2x3
+    dataset: port6_size_op_vw_monthly
+    characteristic: profitability
+    direction: high_minus_low
+    description: Fama-French RMW (robust minus weak operating profitability).
+    reference: {dataset: ff5_factors_monthly, column: RMW}
+
+  cma_2x3:
+    template: long_short_2x3
+    dataset: port6_size_inv_vw_monthly
+    characteristic: investment
+    direction: low_minus_high
+    description: Fama-French CMA (conservative minus aggressive investment; LOW minus high).
+    reference: {dataset: ff5_factors_monthly, column: CMA}
+
+  hml_2x3_ff5:
+    template: long_short_2x3
+    dataset: port6_size_bm_vw_monthly
+    characteristic: book_to_market
+    direction: high_minus_low
+    description: Same HML construction, checked against the HML column of the 5-factor file.
+    reference: {dataset: ff5_factors_monthly, column: HML}
+
+  st_rev_2x3:
+    template: long_short_2x3
+    dataset: port6_size_prior1_1_vw_monthly
+    characteristic: prior_return
+    direction: low_minus_high
+    description: Fama-French short-term reversal (last month's losers minus winners).
+    reference: {dataset: ff_st_reversal_monthly, column: ST_Rev}
+
+  lt_rev_2x3:
+    template: long_short_2x3
+    dataset: port6_size_prior60_13_vw_monthly
+    characteristic: prior_return
+    direction: low_minus_high
+    description: Fama-French long-term reversal (t-60 to t-13 losers minus winners).
+    reference: {dataset: ff_lt_reversal_monthly, column: LT_Rev}
+
+  # A6: no official series exists for these, so they can never be labelled "validated".
+  mom_decile_vw:
+    template: extreme_spread
+    dataset: port10_prior12_2_vw_monthly
+    characteristic: prior_return
+    direction: high_minus_low
+    description: Momentum decile spread, value-weighted (winners decile minus losers decile, t-12 to t-2).
+
+  mom_decile_ew:
+    template: extreme_spread
+    dataset: port10_prior12_2_ew_monthly
+    characteristic: prior_return
+    direction: high_minus_low
+    description: >
+      Momentum decile spread, equal-weighted. Closest available approximation of Jegadeesh-Titman (1993)
+      J=12/K=1 decile portfolios: JT skip no month and hold overlapping portfolios; this skips month t-1.
+
+# Factor models for engine/regression.py (spanning tests). Each factor is an official series; it is used
+# only to EXPLAIN a computed result, after the computation.
+factor_models:
+  capm:
+    factors:
+      - {name: Mkt-RF, dataset: ff3_factors_monthly, column: Mkt-RF}
+  ff3:
+    factors:
+      - {name: Mkt-RF, dataset: ff3_factors_monthly, column: Mkt-RF}
+      - {name: SMB, dataset: ff3_factors_monthly, column: SMB}
+      - {name: HML, dataset: ff3_factors_monthly, column: HML}
+  ff5:
+    factors:
+      - {name: Mkt-RF, dataset: ff5_factors_monthly, column: Mkt-RF}
+      - {name: SMB, dataset: ff5_factors_monthly, column: SMB}
+      - {name: HML, dataset: ff5_factors_monthly, column: HML}
+      - {name: RMW, dataset: ff5_factors_monthly, column: RMW}
+      - {name: CMA, dataset: ff5_factors_monthly, column: CMA}
+  ff5_mom:
+    factors:
+      - {name: Mkt-RF, dataset: ff5_factors_monthly, column: Mkt-RF}
+      - {name: SMB, dataset: ff5_factors_monthly, column: SMB}
+      - {name: HML, dataset: ff5_factors_monthly, column: HML}
+      - {name: RMW, dataset: ff5_factors_monthly, column: RMW}
+      - {name: CMA, dataset: ff5_factors_monthly, column: CMA}
+      - {name: Mom, dataset: ff_momentum_monthly, column: Mom}

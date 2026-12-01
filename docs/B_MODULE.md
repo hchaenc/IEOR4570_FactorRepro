@@ -71,7 +71,7 @@ uv run pytest                       # offline; engine tests skip until A's branc
 uv run app.py --gcp-project <PROJECT_ID>
 ```
 
-Model: `FACTORREPRO_MODEL` (default `vertex_ai/gemini-2.5-flash`), `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` (default `us-central1`). Locally run `gcloud auth application-default login` first.
+Model: `FACTORREPRO_MODEL` (default `vertex_ai/gemini-3.5-flash`), `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` (default `global`). Locally run `gcloud auth application-default login` first.
 
 ## Deploying to Cloud Run (B)
 

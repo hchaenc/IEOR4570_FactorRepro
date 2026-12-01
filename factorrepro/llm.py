@@ -5,9 +5,9 @@ Gemini on Cloud Run and with any other provider locally. Every call is logged wi
 latency so the orchestrator can report cost and time per step.
 
 Environment:
-  FACTORREPRO_MODEL      default "vertex_ai/gemini-2.5-flash"
+  FACTORREPRO_MODEL      default "vertex_ai/gemini-3.5-flash"
   GOOGLE_CLOUD_PROJECT   Vertex AI project (Cloud Run: the service's project)
-  GOOGLE_CLOUD_LOCATION  default "us-central1"
+  GOOGLE_CLOUD_LOCATION  default "global" (newer Gemini models may not be in a regional endpoint)
   FACTORREPRO_LLM_TIMEOUT  seconds per call, default 90
 
 Tests pass a fake `LLM` object instead of calling a model.
@@ -70,32 +70,37 @@ def parse_json_object(text: str) -> dict:
 
 @dataclass
 class LiteLLMClient:
-    model: str = field(default_factory=lambda: os.environ.get("FACTORREPRO_MODEL", "vertex_ai/gemini-2.5-flash"))
+    model: str = field(default_factory=lambda: os.environ.get("FACTORREPRO_MODEL", "vertex_ai/gemini-3.5-flash"))
     timeout: float = field(default_factory=lambda: float(os.environ.get("FACTORREPRO_LLM_TIMEOUT", 90)))
-    temperature: float = 0.0
+    # Gemini 3+ ignores/rejects sampling params (LiteLLM raises UnsupportedParamsError), so none by default.
+    temperature: float | None = field(default_factory=lambda: (
+        float(os.environ["FACTORREPRO_TEMPERATURE"]) if os.environ.get("FACTORREPRO_TEMPERATURE") else None))
     calls: list[CallRecord] = field(default_factory=list)
 
     def json(self, system: str, user: str, purpose: str) -> dict:
         try:
             import litellm
+            litellm.suppress_debug_info = True
         except ImportError as e:  # pragma: no cover - dependency is in pyproject
             raise LLMError("litellm is not installed; run `uv sync`") from e
         kwargs: dict = {}
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
         if self.model.startswith("vertex_ai/"):
             project = os.environ.get("GOOGLE_CLOUD_PROJECT")
             if not project:
                 raise LLMError("GOOGLE_CLOUD_PROJECT is not set (needed for Vertex AI)")
             kwargs.update(vertex_project=project,
-                          vertex_location=os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1"))
+                          vertex_location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"))
         t0 = time.monotonic()
         rec = CallRecord(purpose=purpose, model=self.model, seconds=0.0)
         try:
             resp = litellm.completion(
                 model=self.model,
                 messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-                temperature=self.temperature,
                 response_format={"type": "json_object"},
                 timeout=self.timeout,
+                drop_params=True,  # drop any parameter the model does not support instead of failing
                 **kwargs,
             )
             text = resp.choices[0].message.content or ""

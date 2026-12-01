@@ -1,2 +1,322 @@
-# Owner: A. One entry per frozen dataset: contents, grouping, units, date range, snapshot path.
-datasets: {}
+# Owner: A. What each frozen dataset contains. C reads this (via engine.loader.dataset_info) to decide
+# whether a paper's method can be run on our data. Provenance (URL, sha256, CRSP vintage, exact date
+# range) lives in data/snapshots/<active_snapshot>/manifest.json.
+#
+# Conventions for every dataset below:
+#   frequency: monthly; units: percent per month (as published, NOT decimals); missing values are NaN
+#   market: US common stocks on NYSE, AMEX and NASDAQ (CRSP), as constructed by Kenneth R. French
+#   source: Kenneth R. French Data Library, https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+
+active_snapshot: "2026-11-29"
+
+datasets:
+  ff3_factors_monthly:
+    file: ff3_factors_monthly.csv
+    role: reference          # official published factor series, used only to CHECK our rebuilds
+    description: Fama/French 3 factors (monthly) plus the one-month T-bill rate.
+    frequency: monthly
+    units: percent
+    columns:
+      - Mkt-RF
+      - SMB
+      - HML
+      - RF
+    column_meaning:
+      Mkt-RF: value-weighted market return minus RF
+      SMB: small minus big, from the 2x3 size x book-to-market sorts (3-factor version)
+      HML: 1/2 (Small Value + Big Value) - 1/2 (Small Growth + Big Growth)
+      RF: one-month Treasury bill rate
+
+  ff_momentum_monthly:
+    file: ff_momentum_monthly.csv
+    role: reference
+    description: Fama/French momentum factor (monthly).
+    frequency: monthly
+    units: percent
+    columns:
+      - Mom
+    column_meaning:
+      Mom: 1/2 (Small High + Big High) - 1/2 (Small Low + Big Low), prior return from month t-12 to t-2
+
+  port6_size_bm_vw_monthly:
+    file: port6_size_bm_vw_monthly.csv
+    role: portfolios         # building blocks a construction may combine
+    description: 6 value-weighted portfolios from independent 2x3 sorts on size (ME) and book-to-market (BE/ME).
+    frequency: monthly
+    units: percent
+    grouping:
+      sorts: [size, book_to_market]
+      shape: 2x3
+      breakpoints: NYSE median ME; NYSE 30th and 70th percentiles of BE/ME
+      weighting: value
+      rebalancing: annually, end of June
+    columns:
+      - SMALL LoBM
+      - ME1 BM2
+      - SMALL HiBM
+      - BIG LoBM
+      - ME2 BM2
+      - BIG HiBM
+    column_groups:
+      SMALL LoBM: {size: small, book_to_market: low}
+      ME1 BM2: {size: small, book_to_market: mid}
+      SMALL HiBM: {size: small, book_to_market: high}
+      BIG LoBM: {size: big, book_to_market: low}
+      ME2 BM2: {size: big, book_to_market: mid}
+      BIG HiBM: {size: big, book_to_market: high}
+
+  port6_size_prior12_2_vw_monthly:
+    file: port6_size_prior12_2_vw_monthly.csv
+    role: portfolios
+    description: 6 value-weighted portfolios from independent 2x3 sorts on size (ME) and prior return (t-12 to t-2).
+    frequency: monthly
+    units: percent
+    grouping:
+      sorts: [size, prior_return_12_2]
+      shape: 2x3
+      breakpoints: NYSE median ME; NYSE 30th and 70th percentiles of prior (2-12) return
+      weighting: value
+      rebalancing: monthly
+    columns:
+      - SMALL LoPRIOR
+      - ME1 PRIOR2
+      - SMALL HiPRIOR
+      - BIG LoPRIOR
+      - ME2 PRIOR2
+      - BIG HiPRIOR
+    column_groups:
+      SMALL LoPRIOR: {size: small, prior_return: low}
+      ME1 PRIOR2: {size: small, prior_return: mid}
+      SMALL HiPRIOR: {size: small, prior_return: high}
+      BIG LoPRIOR: {size: big, prior_return: low}
+      ME2 PRIOR2: {size: big, prior_return: mid}
+      BIG HiPRIOR: {size: big, prior_return: high}
+
+  # ---------- A5: profitability, investment, reversal ----------
+
+  ff5_factors_monthly:
+    file: ff5_factors_monthly.csv
+    role: reference
+    description: Fama/French 5 factors (2x3 version, monthly) plus the one-month T-bill rate. Starts 1963-07.
+    frequency: monthly
+    units: percent
+    columns:
+      - Mkt-RF
+      - SMB
+      - HML
+      - RMW
+      - CMA
+      - RF
+    column_meaning:
+      Mkt-RF: value-weighted market return minus RF (same as in ff3_factors_monthly)
+      SMB: >-
+        NOT the 3-factor SMB. Average of three small-minus-big spreads, from the size x BE/ME, size x OP
+        and size x INV sorts. Same name as ff3_factors_monthly SMB, different definition and values.
+      HML: 1/2 (Small High BE/ME + Big High) - 1/2 (Small Low + Big Low)
+      RMW: 1/2 (Small Robust OP + Big Robust) - 1/2 (Small Weak + Big Weak)
+      CMA: 1/2 (Small Conservative INV + Big Conservative) - 1/2 (Small Aggressive + Big Aggressive); low INV minus high INV
+      RF: one-month Treasury bill rate
+
+  ff_st_reversal_monthly:
+    file: ff_st_reversal_monthly.csv
+    role: reference
+    description: Fama/French short-term reversal factor (monthly).
+    frequency: monthly
+    units: percent
+    columns:
+      - ST_Rev
+    column_meaning:
+      ST_Rev: 1/2 (Small Low + Big Low) - 1/2 (Small High + Big High), prior return = month t-1 only
+
+  ff_lt_reversal_monthly:
+    file: ff_lt_reversal_monthly.csv
+    role: reference
+    description: Fama/French long-term reversal factor (monthly).
+    frequency: monthly
+    units: percent
+    columns:
+      - LT_Rev
+    column_meaning:
+      LT_Rev: 1/2 (Small Low + Big Low) - 1/2 (Small High + Big High), prior return from month t-60 to t-13
+
+  port6_size_op_vw_monthly:
+    file: port6_size_op_vw_monthly.csv
+    role: portfolios
+    description: 6 value-weighted portfolios from independent 2x3 sorts on size (ME) and operating profitability (OP). Starts 1963-07.
+    frequency: monthly
+    units: percent
+    grouping:
+      sorts: [size, operating_profitability]
+      shape: 2x3
+      breakpoints: NYSE median ME; NYSE 30th and 70th percentiles of OP
+      weighting: value
+      rebalancing: annually, end of June
+    note: OP = (sales - COGS - SG&A - interest expense) / book equity, last fiscal year end of the prior calendar year
+    columns:
+      - SMALL LoOP
+      - ME1 OP2
+      - SMALL HiOP
+      - BIG LoOP
+      - ME2 OP2
+      - BIG HiOP
+    column_groups:
+      SMALL LoOP: {size: small, profitability: low}
+      ME1 OP2: {size: small, profitability: mid}
+      SMALL HiOP: {size: small, profitability: high}
+      BIG LoOP: {size: big, profitability: low}
+      ME2 OP2: {size: big, profitability: mid}
+      BIG HiOP: {size: big, profitability: high}
+
+  port6_size_inv_vw_monthly:
+    file: port6_size_inv_vw_monthly.csv
+    role: portfolios
+    description: 6 value-weighted portfolios from independent 2x3 sorts on size (ME) and investment (INV, asset growth). Starts 1963-07.
+    frequency: monthly
+    units: percent
+    grouping:
+      sorts: [size, investment]
+      shape: 2x3
+      breakpoints: NYSE median ME; NYSE 30th and 70th percentiles of INV
+      weighting: value
+      rebalancing: annually, end of June
+    note: INV = change in total assets from fiscal year t-2 to t-1, divided by t-2 total assets; low = conservative
+    columns:
+      - SMALL LoINV
+      - ME1 INV2
+      - SMALL HiINV
+      - BIG LoINV
+      - ME2 INV2
+      - BIG HiINV
+    column_groups:
+      SMALL LoINV: {size: small, investment: low}
+      ME1 INV2: {size: small, investment: mid}
+      SMALL HiINV: {size: small, investment: high}
+      BIG LoINV: {size: big, investment: low}
+      ME2 INV2: {size: big, investment: mid}
+      BIG HiINV: {size: big, investment: high}
+
+  port6_size_prior1_1_vw_monthly:
+    file: port6_size_prior1_1_vw_monthly.csv
+    role: portfolios
+    description: 6 value-weighted portfolios from independent 2x3 sorts on size (ME) and last month's return (t-1).
+    frequency: monthly
+    units: percent
+    grouping:
+      sorts: [size, prior_return_1_1]
+      shape: 2x3
+      breakpoints: NYSE median ME (end of previous month); NYSE 30th and 70th percentiles of prior return
+      weighting: value
+      rebalancing: monthly
+    columns:
+      - SMALL LoPRIOR
+      - ME1 PRIOR2
+      - SMALL HiPRIOR
+      - BIG LoPRIOR
+      - ME2 PRIOR2
+      - BIG HiPRIOR
+    column_groups:
+      SMALL LoPRIOR: {size: small, prior_return: low}
+      ME1 PRIOR2: {size: small, prior_return: mid}
+      SMALL HiPRIOR: {size: small, prior_return: high}
+      BIG LoPRIOR: {size: big, prior_return: low}
+      ME2 PRIOR2: {size: big, prior_return: mid}
+      BIG HiPRIOR: {size: big, prior_return: high}
+
+  port6_size_prior60_13_vw_monthly:
+    file: port6_size_prior60_13_vw_monthly.csv
+    role: portfolios
+    description: 6 value-weighted portfolios from independent 2x3 sorts on size (ME) and prior return from t-60 to t-13.
+    frequency: monthly
+    units: percent
+    grouping:
+      sorts: [size, prior_return_60_13]
+      shape: 2x3
+      breakpoints: NYSE median ME (end of previous month); NYSE 30th and 70th percentiles of prior return
+      weighting: value
+      rebalancing: monthly
+    columns:
+      - SMALL LoPRIOR
+      - ME1 PRIOR2
+      - SMALL HiPRIOR
+      - BIG LoPRIOR
+      - ME2 PRIOR2
+      - BIG HiPRIOR
+    column_groups:
+      SMALL LoPRIOR: {size: small, prior_return: low}
+      ME1 PRIOR2: {size: small, prior_return: mid}
+      SMALL HiPRIOR: {size: small, prior_return: high}
+      BIG LoPRIOR: {size: big, prior_return: low}
+      ME2 PRIOR2: {size: big, prior_return: mid}
+      BIG HiPRIOR: {size: big, prior_return: high}
+
+  # ---------- A6: one-way momentum deciles (value- and equal-weighted) ----------
+  port10_prior12_2_vw_monthly:
+    file: port10_prior12_2_vw_monthly.csv
+    role: portfolios
+    description: 10 value-weighted portfolios from a one-way decile sort on prior return (t-12 to t-2).
+    frequency: monthly
+    units: percent
+    grouping:
+      sorts: [prior_return_12_2]
+      shape: 10 (deciles)
+      breakpoints: NYSE deciles of prior return
+      weighting: value
+      rebalancing: monthly
+    columns:
+      - Lo PRIOR
+      - PRIOR 2
+      - PRIOR 3
+      - PRIOR 4
+      - PRIOR 5
+      - PRIOR 6
+      - PRIOR 7
+      - PRIOR 8
+      - PRIOR 9
+      - Hi PRIOR
+    column_groups:
+      Lo PRIOR: {prior_return: 1}
+      PRIOR 2: {prior_return: 2}
+      PRIOR 3: {prior_return: 3}
+      PRIOR 4: {prior_return: 4}
+      PRIOR 5: {prior_return: 5}
+      PRIOR 6: {prior_return: 6}
+      PRIOR 7: {prior_return: 7}
+      PRIOR 8: {prior_return: 8}
+      PRIOR 9: {prior_return: 9}
+      Hi PRIOR: {prior_return: 10}
+
+  
+  port10_prior12_2_ew_monthly:
+    file: port10_prior12_2_ew_monthly.csv
+    role: portfolios
+    description: 10 equal-weighted portfolios from a one-way decile sort on prior return (t-12 to t-2).
+    frequency: monthly
+    units: percent
+    grouping:
+      sorts: [prior_return_12_2]
+      shape: 10 (deciles)
+      breakpoints: NYSE deciles of prior return
+      weighting: equal
+      rebalancing: monthly
+    columns:
+      - Lo PRIOR
+      - PRIOR 2
+      - PRIOR 3
+      - PRIOR 4
+      - PRIOR 5
+      - PRIOR 6
+      - PRIOR 7
+      - PRIOR 8
+      - PRIOR 9
+      - Hi PRIOR
+    column_groups:
+      Lo PRIOR: {prior_return: 1}
+      PRIOR 2: {prior_return: 2}
+      PRIOR 3: {prior_return: 3}
+      PRIOR 4: {prior_return: 4}
+      PRIOR 5: {prior_return: 5}
+      PRIOR 6: {prior_return: 6}
+      PRIOR 7: {prior_return: 7}
+      PRIOR 8: {prior_return: 8}
+      PRIOR 9: {prior_return: 9}
+      Hi PRIOR: {prior_return: 10}

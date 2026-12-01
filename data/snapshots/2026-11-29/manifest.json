@@ -1,0 +1,260 @@
+{
+  "snapshot_date": "2026-11-29",
+  "units": "percent per month",
+  "datasets": {
+    "ff3_factors_monthly": {
+      "file": "ff3_factors_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
+      "zip_name": "F-F_Research_Data_Factors_CSV.zip",
+      "zip_sha256": "b03d39e4bb253dda0f14893db3b78e64b40b8d6549a0fc0fd4111dae84c98618",
+      "crsp_vintage": "202609",
+      "block_title": "first monthly (YYYYMM) block",
+      "columns": [
+        "Mkt-RF",
+        "SMB",
+        "HML",
+        "RF"
+      ],
+      "rows": 1203,
+      "start": "1926-07",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "ff_momentum_monthly": {
+      "file": "ff_momentum_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_CSV.zip",
+      "zip_name": "F-F_Momentum_Factor_CSV.zip",
+      "zip_sha256": "27ed60e5b2caa9ea334a261cddfa864a9926f6bf45e9677c95dfd835c5abb315",
+      "crsp_vintage": "202609",
+      "block_title": "first monthly (YYYYMM) block",
+      "columns": [
+        "Mom"
+      ],
+      "rows": 1197,
+      "start": "1927-01",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "port6_size_bm_vw_monthly": {
+      "file": "port6_size_bm_vw_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/6_Portfolios_2x3_CSV.zip",
+      "zip_name": "6_Portfolios_2x3_CSV.zip",
+      "zip_sha256": "28d382168866a2f424bf32da868b08895c31c954cbad948f88606cd4ef73db58",
+      "crsp_vintage": "202609",
+      "block_title": "Average Value Weighted Returns -- Monthly",
+      "columns": [
+        "SMALL LoBM",
+        "ME1 BM2",
+        "SMALL HiBM",
+        "BIG LoBM",
+        "ME2 BM2",
+        "BIG HiBM"
+      ],
+      "rows": 1203,
+      "start": "1926-07",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "port6_size_prior12_2_vw_monthly": {
+      "file": "port6_size_prior12_2_vw_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/6_Portfolios_ME_Prior_12_2_CSV.zip",
+      "zip_name": "6_Portfolios_ME_Prior_12_2_CSV.zip",
+      "zip_sha256": "e973a50bf2c2f3738132e6efa05533fb7a473c18995aa36899a493904842bfee",
+      "crsp_vintage": "202609",
+      "block_title": "Average Value Weighted Returns -- Monthly",
+      "columns": [
+        "SMALL LoPRIOR",
+        "ME1 PRIOR2",
+        "SMALL HiPRIOR",
+        "BIG LoPRIOR",
+        "ME2 PRIOR2",
+        "BIG HiPRIOR"
+      ],
+      "rows": 1197,
+      "start": "1927-01",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "ff5_factors_monthly": {
+      "file": "ff5_factors_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "zip_name": "F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "zip_sha256": "17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26",
+      "crsp_vintage": "202609",
+      "block_title": "first monthly (YYYYMM) block",
+      "columns": [
+        "Mkt-RF",
+        "SMB",
+        "HML",
+        "RMW",
+        "CMA",
+        "RF"
+      ],
+      "rows": 759,
+      "start": "1963-07",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "ff_st_reversal_monthly": {
+      "file": "ff_st_reversal_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_ST_Reversal_Factor_CSV.zip",
+      "zip_name": "F-F_ST_Reversal_Factor_CSV.zip",
+      "zip_sha256": "7ddb68bbaa507ec0b298ceaecf99e719ef051367d93de3d1f89150e3fbb61740",
+      "crsp_vintage": "202609",
+      "block_title": "first monthly (YYYYMM) block",
+      "columns": [
+        "ST_Rev"
+      ],
+      "rows": 1208,
+      "start": "1926-02",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "ff_lt_reversal_monthly": {
+      "file": "ff_lt_reversal_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_LT_Reversal_Factor_CSV.zip",
+      "zip_name": "F-F_LT_Reversal_Factor_CSV.zip",
+      "zip_sha256": "baad3163e4c0a72ea124a83248f2a7518f95d50418bac6167e0a903ce1881624",
+      "crsp_vintage": "202609",
+      "block_title": "first monthly (YYYYMM) block",
+      "columns": [
+        "LT_Rev"
+      ],
+      "rows": 1149,
+      "start": "1931-01",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "port6_size_op_vw_monthly": {
+      "file": "port6_size_op_vw_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/6_Portfolios_ME_OP_2x3_CSV.zip",
+      "zip_name": "6_Portfolios_ME_OP_2x3_CSV.zip",
+      "zip_sha256": "c266e7f9b59c13a9a5cbe9f8d646ffa78334e2d95fa7d7b05cdc027ce8c29240",
+      "crsp_vintage": "202609",
+      "block_title": "Average Value Weighted Returns -- Monthly",
+      "columns": [
+        "SMALL LoOP",
+        "ME1 OP2",
+        "SMALL HiOP",
+        "BIG LoOP",
+        "ME2 OP2",
+        "BIG HiOP"
+      ],
+      "rows": 759,
+      "start": "1963-07",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "port6_size_inv_vw_monthly": {
+      "file": "port6_size_inv_vw_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/6_Portfolios_ME_INV_2x3_CSV.zip",
+      "zip_name": "6_Portfolios_ME_INV_2x3_CSV.zip",
+      "zip_sha256": "7d58209ce6cf8d137100a32969520926074a711e79e26aa14209929bf1a5698f",
+      "crsp_vintage": "202609",
+      "block_title": "Average Value Weighted Returns -- Monthly",
+      "columns": [
+        "SMALL LoINV",
+        "ME1 INV2",
+        "SMALL HiINV",
+        "BIG LoINV",
+        "ME2 INV2",
+        "BIG HiINV"
+      ],
+      "rows": 759,
+      "start": "1963-07",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "port6_size_prior1_1_vw_monthly": {
+      "file": "port6_size_prior1_1_vw_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/6_Portfolios_ME_Prior_1_0_CSV.zip",
+      "zip_name": "6_Portfolios_ME_Prior_1_0_CSV.zip",
+      "zip_sha256": "119e942fd25c2f5a2022d3e86d4876adb651010e9890240647b1694410ae4fc5",
+      "crsp_vintage": "202609",
+      "block_title": "Average Value Weighted Returns -- Monthly",
+      "columns": [
+        "SMALL LoPRIOR",
+        "ME1 PRIOR2",
+        "SMALL HiPRIOR",
+        "BIG LoPRIOR",
+        "ME2 PRIOR2",
+        "BIG HiPRIOR"
+      ],
+      "rows": 1208,
+      "start": "1926-02",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "port6_size_prior60_13_vw_monthly": {
+      "file": "port6_size_prior60_13_vw_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/6_Portfolios_ME_Prior_60_13_CSV.zip",
+      "zip_name": "6_Portfolios_ME_Prior_60_13_CSV.zip",
+      "zip_sha256": "c811bf2d1ae736191992ecc37e2e5c4798e81e22730c54d8267d717573b343c0",
+      "crsp_vintage": "202609",
+      "block_title": "Average Value Weighted Returns -- Monthly",
+      "columns": [
+        "SMALL LoPRIOR",
+        "ME1 PRIOR2",
+        "SMALL HiPRIOR",
+        "BIG LoPRIOR",
+        "ME2 PRIOR2",
+        "BIG HiPRIOR"
+      ],
+      "rows": 1149,
+      "start": "1931-01",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "port10_prior12_2_vw_monthly": {
+      "file": "port10_prior12_2_vw_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Portfolios_Prior_12_2_CSV.zip",
+      "zip_name": "10_Portfolios_Prior_12_2_CSV.zip",
+      "zip_sha256": "688467caa28578a8dca70698537c4f03c406b246350b6f3e9c396e15e1e7964f",
+      "crsp_vintage": "202609",
+      "block_title": "Value Weight Returns -- Monthly",
+      "columns": [
+        "Lo PRIOR",
+        "PRIOR 2",
+        "PRIOR 3",
+        "PRIOR 4",
+        "PRIOR 5",
+        "PRIOR 6",
+        "PRIOR 7",
+        "PRIOR 8",
+        "PRIOR 9",
+        "Hi PRIOR"
+      ],
+      "rows": 1197,
+      "start": "1927-01",
+      "end": "2026-09",
+      "missing_values": 0
+    },
+    "port10_prior12_2_ew_monthly": {
+      "file": "port10_prior12_2_ew_monthly.csv",
+      "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Portfolios_Prior_12_2_CSV.zip",
+      "zip_name": "10_Portfolios_Prior_12_2_CSV.zip",
+      "zip_sha256": "688467caa28578a8dca70698537c4f03c406b246350b6f3e9c396e15e1e7964f",
+      "crsp_vintage": "202609",
+      "block_title": "Average Equal Weighted Returns -- Monthly",
+      "columns": [
+        "Lo PRIOR",
+        "PRIOR 2",
+        "PRIOR 3",
+        "PRIOR 4",
+        "PRIOR 5",
+        "PRIOR 6",
+        "PRIOR 7",
+        "PRIOR 8",
+        "PRIOR 9",
+        "Hi PRIOR"
+      ],
+      "rows": 1197,
+      "start": "1927-01",
+      "end": "2026-09",
+      "missing_values": 0
+    }
+  },
+  "crsp_vintages": [
+    "202609"
+  ]
+}
