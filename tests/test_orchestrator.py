@@ -108,6 +108,7 @@ def test_approved_approximation_runs_and_keeps_label(paper):
     plan = O.plan(spec, start="2000-01", end="2009-12")
     out = O.run(paper, GOAL, spec=spec.model_dump(), start="2000-01", end="2009-12", approval=plan["plan_hash"])
     assert out["status"] == "completed" and out["approximate"] and out["label"] == "C"
+    assert "not the paper's own method" in out["report"]
 
 
 @needs_engine

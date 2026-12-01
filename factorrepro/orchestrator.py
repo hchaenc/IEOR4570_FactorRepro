@@ -173,6 +173,9 @@ def _engine_compute(execution: dict) -> dict:
         from factorrepro.engine import constructions, metrics, reference
     except ImportError as e:  # A's branch not merged yet
         raise RuntimeError(f"computation engine not available ({e}); merge A's engine first") from e
+    if not hasattr(constructions, "compute_long_short"):  # only the empty skeleton is present
+        raise RuntimeError("computation engine not available: factorrepro/engine is still the empty "
+                           "skeleton; merge A's engine (branch a-french-data) first")
     start, end = execution.get("start"), execution.get("end")
     if execution.get("preset_id"):
         ls = constructions.spec_from_preset(execution["preset_id"], start=start, end=end)
@@ -243,6 +246,9 @@ def report_text(spec: ResearchSpec, plan_out: dict, payload: dict | None, label:
                              f"{len(ref['missing_in_computed'])} missing -> {'PASS' if ref['passed'] else 'FAIL'}.")
             for dg in ref.get("diagnoses") or []:
                 lines.append(f"  - {dg}")
+            if plan_out.get("status") == "approximate":
+                lines.append("  This check validates the substitute construction that was run, not the paper's "
+                             "own method; the paper's numbers were not reproduced.")
         else:
             lines.append("No official series with the same definition; result is not externally verified.")
     for n in notes:

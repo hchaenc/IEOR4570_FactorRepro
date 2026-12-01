@@ -191,7 +191,34 @@ def verify_quote(doc: PaperDocument, page: int, quote: str, min_ratio: float = 0
         return False
     grams = [" ".join(qw[i:i + 4]) for i in range(len(qw) - 3)]
     pgrams = {" ".join(pw[i:i + 4]) for i in range(len(pw) - 3)}
-    return sum(g in pgrams for g in grams) / len(grams) >= min_ratio
+    if sum(g in pgrams for g in grams) / len(grams) >= min_ratio:
+        return True
+    return _fuzzy_on_page(qw, pw)
+
+
+_DIGITS = re.compile(r"\d+")
+
+
+def _fuzzy_on_page(qw: list[str], pw: list[str], min_ratio: float = 0.9) -> bool:
+    """OCR'd scans garble letters ("tbat", "Unirrrsit.v"). Accept a window of the page that matches the quote
+    at >= min_ratio character similarity, but only if every number in the quote appears identically:
+    "t-12 to t-2" must never match a page saying "t-6 to t-1"."""
+    from difflib import SequenceMatcher
+
+    q = " ".join(qw)
+    q_digits = sorted(_DIGITS.findall(q))
+    n = len(qw)
+    for width in (n - 1, n, n + 1):
+        if width < 1:
+            continue
+        for i in range(0, max(1, len(pw) - width + 1)):
+            window = " ".join(pw[i:i + width])
+            sm = SequenceMatcher(None, q, window, autojunk=False)
+            if sm.real_quick_ratio() < min_ratio or sm.quick_ratio() < min_ratio:
+                continue
+            if sm.ratio() >= min_ratio and sorted(_DIGITS.findall(window)) == q_digits:
+                return True
+    return False
 
 
 # ---------------------------------------------------------------- ingest
