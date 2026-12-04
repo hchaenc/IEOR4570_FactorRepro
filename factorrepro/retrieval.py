@@ -364,7 +364,6 @@ def list_bundled_papers() -> list[Path]:
 
 # ---------------------------------------------------------------- seed retrieval for the extractor
 
-<<<<<<< HEAD
 # keywords that name a factor family in the user's goal (lower-case substrings)
 GOAL_KEYWORDS: dict[str, list[str]] = {
     "value": ["value", "hml", "book-to-market", "book to market"],
@@ -383,10 +382,7 @@ def goal_families(goal: str) -> list[str]:
     return [f for f, kws in GOAL_KEYWORDS.items() if any(k in g for k in kws)]
 
 
-def seed_queries(goal: str, family_hint: str | None = None) -> list[str]:
-=======
 def seed_queries(goal: str, family_hint: str | None = None, has_appendix: bool = False) -> list[str]:
->>>>>>> origin/main
     """Initial queries: the user's own goal first, then family terms if the goal names a family."""
     qs = [goal]
     families = [family_hint] if family_hint else goal_families(goal)

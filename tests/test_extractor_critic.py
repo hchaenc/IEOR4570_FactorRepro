@@ -165,7 +165,6 @@ def test_rule_checks_window_and_momentum_without_window():
     assert any(p["field"] == "formation_end_lag" for p in critic.rule_checks(s))
 
 
-<<<<<<< HEAD
 def _reversal_spec(goal: str, family: str, start: int, end: int) -> ResearchSpec:
     ev = {"status": "stated", "evidence": [{"page": 1, "quote": "abc"}]}
     return ResearchSpec.model_validate({
@@ -201,7 +200,8 @@ def test_detect_counts_shared_noun_for_both_reversals():
     doc = PaperDocument(paper_id="x" * 16, source_name="x.pdf", title="x", pages=[text])
     got = {d["family"]: d["score"] for d in detect_factors(doc)}
     assert got["long_term_reversal"] == 4 and got["short_term_reversal"] == 3
-=======
+
+
 def test_critic_issue_kept_by_revision_is_reported(paper):
     # Critic flags weighting with a real quote; the revision keeps the original value. The report must say
     # which flagged field was kept instead of only "accepted issues=1; changes=0".
@@ -259,4 +259,3 @@ def test_is_confirmation_compares_values_loosely():
                                        "suggested_status": "stated"}, s)   # status change is a real issue
     assert not critic.is_confirmation({"field": "holding_period_months", "suggested_value": 6}, s)
     assert not critic.is_confirmation({"field": "holding_period_months", "problem": "no suggestion"}, s)
->>>>>>> origin/main
