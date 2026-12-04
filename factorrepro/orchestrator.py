@@ -71,6 +71,8 @@ def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM 
                on_progress: Callable[[str, dict], None] | None = None) -> dict:
     llm = llm or default_llm()
     timer = timer or StepTimer()
+    if hasattr(llm, "deadline"):
+        llm.deadline = timer.deadline  # model retries/backoff never run past the time budget
     timer.check("extract")
     t0 = time.monotonic()
     if on_progress:
@@ -100,6 +102,10 @@ def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM 
                                      f"{len(critic_report.accepted_issues)}; changes={len(critic_report.changes)}"})
         if on_progress:
             on_progress("tool", tool_calls[-1])
+    for note in _retry_notes(getattr(llm, "calls", [])):
+        tool_calls.append(note)
+        if on_progress:
+            on_progress("tool", note)
     return {
         "paper": doc.to_meta(),
         "spec": spec.model_dump(),
@@ -110,6 +116,21 @@ def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM 
         "llm_calls": [c.to_dict() for c in getattr(llm, "calls", [])],
         "timings": dict(timer.steps),
     }
+
+
+def _retry_notes(calls) -> list[dict]:
+    """One trace entry per model call that needed retries, so waiting on rate limits is visible."""
+    notes = []
+    for c in calls:
+        if getattr(c, "attempts", 1) <= 1:
+            continue
+        agent = "Critic" if c.purpose.startswith("critic") else "Extractor"
+        errors = ", ".join(c.retry_errors) or "transient error"
+        notes.append({"agent": agent, "name": "model_retry",
+                      "args": {"purpose": c.purpose, "attempts": c.attempts},
+                      "result": f"{c.attempts} attempts, {c.retry_wait_s:.0f}s waiting ({errors}); "
+                                f"{'succeeded' if c.ok else 'failed'}"})
+    return notes
 
 
 # ------------------------------------------------------------------ C: match and compile
