@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
 import time
 from dataclasses import dataclass, field
@@ -73,7 +74,6 @@ def parse_json_object(text: str) -> dict:
 class LiteLLMClient:
     model: str = field(default_factory=lambda: os.environ.get("FACTORREPRO_MODEL", "vertex_ai/gemini-3.5-flash"))
     timeout: float = field(default_factory=lambda: float(os.environ.get("FACTORREPRO_LLM_TIMEOUT", 90)))
-    # Vertex returns 429 RESOURCE_EXHAUSTED when shared capacity is busy; LiteLLM retries with backoff.
     retries: int = field(default_factory=lambda: int(os.environ.get("FACTORREPRO_LLM_RETRIES", 3)))
     # Gemini 3+ ignores/rejects sampling params (LiteLLM raises UnsupportedParamsError), so none by default.
     temperature: float | None = field(default_factory=lambda: (
@@ -97,16 +97,38 @@ class LiteLLMClient:
                           vertex_location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"))
         t0 = time.monotonic()
         rec = CallRecord(purpose=purpose, model=self.model, seconds=0.0)
+        retries = max(0, self.retries)
         try:
-            resp = litellm.completion(
-                model=self.model,
-                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-                response_format={"type": "json_object"},
-                timeout=self.timeout,
-                num_retries=self.retries,
-                drop_params=True,  # drop any parameter the model does not support instead of failing
-                **kwargs,
-            )
+            for attempt in range(retries + 1):
+                try:
+                    resp = litellm.completion(
+                        model=self.model,
+                        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                        response_format={"type": "json_object"},
+                        timeout=self.timeout,
+                        num_retries=0,
+                        drop_params=True,
+                        **kwargs,
+                    )
+                    break
+                except Exception as e:
+                    status = getattr(e, "status_code", None)
+                    rate_limited = isinstance(e, litellm.RateLimitError) or status == 429
+                    transient = (rate_limited or status in (408, 500, 502, 503, 504)
+                                 or isinstance(e, (litellm.Timeout, litellm.APIConnectionError)))
+                    if not transient:
+                        raise
+                    if attempt == retries:
+                        if rate_limited:
+                            provider = "Vertex AI" if self.model.startswith("vertex_ai/") else self.model
+                            raise LLMError(
+                                f"{provider} returned HTTP 429 during {purpose} after "
+                                f"{attempt + 1} attempts. Wait a moment and try reading the paper again."
+                            ) from e
+                        raise
+                    # Give provider capacity time to recover and stagger concurrent retries.
+                    delay = min(2 ** (attempt + 1), 16)
+                    time.sleep(delay + random.uniform(0, 1))
             text = resp.choices[0].message.content or ""
             usage = getattr(resp, "usage", None)
             if usage is not None:

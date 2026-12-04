@@ -13,6 +13,7 @@ The model never gets a tool that computes returns or reads reference factor seri
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from factorrepro.retrieval import PaperDocument, PaperReadError
@@ -34,14 +35,18 @@ class ToolBox:
     log: list[dict] = field(default_factory=list)
     pages_read: set[int] = field(default_factory=set)
     queries: list[str] = field(default_factory=list)
+    on_call: Callable[[dict], None] | None = None
 
     @property
     def remaining(self) -> int:
         return self.max_calls - sum(1 for e in self.log if e["agent"] == self.agent and e["name"] != "seed_search")
 
     def record(self, name: str, args: dict, result: str) -> None:
-        self.log.append({"agent": self.agent, "name": name, "args": args,
-                         "result": result if len(result) <= RESULT_PREVIEW else result[:RESULT_PREVIEW] + "..."})
+        entry = {"agent": self.agent, "name": name, "args": args,
+                 "result": result if len(result) <= RESULT_PREVIEW else result[:RESULT_PREVIEW] + "..."}
+        self.log.append(entry)
+        if self.on_call is not None:
+            self.on_call(entry)
 
     def search(self, query: str, k: int = 4, seed: bool = False) -> str:
         query = str(query)[:200]

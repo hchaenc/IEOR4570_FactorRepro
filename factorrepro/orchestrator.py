@@ -29,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -66,21 +67,29 @@ class StepTimer:
 # ------------------------------------------------------------------ B: read the paper
 
 def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM | None = None,
-               timer: StepTimer | None = None) -> dict:
+               timer: StepTimer | None = None,
+               on_progress: Callable[[str, dict], None] | None = None) -> dict:
     llm = llm or default_llm()
     timer = timer or StepTimer()
     timer.check("extract")
     t0 = time.monotonic()
-    ext = extractor.extract(doc, goal, llm, deadline=timer.deadline - 60)
+    if on_progress:
+        on_progress("phase", {"name": "extract"})
+    ext = extractor.extract(doc, goal, llm, deadline=timer.deadline - 60,
+                            on_tool=(lambda call: on_progress("tool", call)) if on_progress else None)
     timer.done("extract", t0)
     critic_report = None
     if use_critic:
         timer.check("critic")
         t0 = time.monotonic()
+        if on_progress:
+            on_progress("phase", {"name": "critic"})
         critic_report = critic_mod.review(doc, goal, ext, llm)
         spec = critic_report.spec_after
         timer.done("critic", t0)
     else:
+        if on_progress:
+            on_progress("phase", {"name": "verify"})
         spec = ext.spec.model_copy(deep=True)
         extractor.verify_evidence(spec, doc)
         extractor.enforce_evidence(spec)
@@ -89,6 +98,8 @@ def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM 
         tool_calls.append({"agent": "Critic", "name": "review", "args": {"pages": critic_report.pages_checked},
                            "result": f"verdict={critic_report.verdict}; accepted issues="
                                      f"{len(critic_report.accepted_issues)}; changes={len(critic_report.changes)}"})
+        if on_progress:
+            on_progress("tool", tool_calls[-1])
     return {
         "paper": doc.to_meta(),
         "spec": spec.model_dump(),

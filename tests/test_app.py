@@ -1,5 +1,7 @@
 """Owner: B. HTTP API: upload, page/search, plan and the approval round-trip. Model calls are faked."""
 
+import json
+
 import pytest
 
 pytest.importorskip("fastapi")
@@ -7,7 +9,8 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient  # noqa: E402
 
 import app as app_module  # noqa: E402
-from factorrepro import orchestrator  # noqa: E402
+from factorrepro import orchestrator, retrieval  # noqa: E402
+from factorrepro.llm import LLMError  # noqa: E402
 
 from .conftest import FIX  # noqa: E402
 from .fake_llm import FakeLLM, field, momentum_fields, submit  # noqa: E402
@@ -74,9 +77,58 @@ def test_chat_without_paper_asks_for_one(client):
     assert r["status"] == "needs_information"
 
 
+def test_extract_stream_reports_tools_before_final_spec(client, monkeypatch):
+    fake = FakeLLM({"extract": [{"action": "read_page", "page": 5}, submit(momentum_fields())],
+                    "critic": [{"verdict": "ok", "issues": []}]})
+    monkeypatch.setattr(orchestrator, "default_llm", lambda: fake)
+    pid = _upload(client).json()["paper_id"]
+    with client.stream("POST", "/api/extract/stream", json={"paper_id": pid, "goal": "momentum factor"}) as response:
+        assert response.status_code == 200
+        events = [json.loads(line) for line in response.iter_lines()]
+
+    assert [event["type"] for event in events] == ["phase", "tool", "tool", "phase", "tool", "result"]
+    assert events[0]["data"]["name"] == "extract"
+    tools = [event["data"] for event in events if event["type"] == "tool"]
+    assert [tool["name"] for tool in tools] == ["seed_search", "read_page", "review"]
+    assert events[3]["data"]["name"] == "critic"
+    assert events[-1]["data"]["tool_calls"] == tools
+    assert events[-1]["data"]["spec"]["factor_family"]["value"] == "momentum"
+
+
+def test_extract_stream_reports_model_failure_after_tools(client, monkeypatch):
+    fake = FakeLLM({"extract": [LLMError("provider unavailable")]})
+    monkeypatch.setattr(orchestrator, "default_llm", lambda: fake)
+    pid = _upload(client).json()["paper_id"]
+    response = client.post("/api/extract/stream", json={"paper_id": pid, "goal": "momentum factor"})
+    events = [json.loads(line) for line in response.iter_lines()]
+    assert [event["type"] for event in events] == ["phase", "tool", "error"]
+    assert "provider unavailable" in events[-1]["data"]["message"]
+
+
 def test_upload_suggests_the_papers_factors(client):
     meta = _upload(client).json()
     fams = [f["family"] for f in meta["factors"]]
     assert fams[0] == "momentum" and "value" in fams  # "Momentum and Value in Synthetic Returns"
     top = meta["factors"][0]
     assert top["supported"] and top["goal"] and top["pages"]
+
+
+@pytest.mark.parametrize(("name", "family"), [
+    ("HML-example.pdf", "value"),
+    ("Momentum-example.pdf", "momentum"),
+    ("RMW-example.pdf", "profitability"),
+    ("CMA-example.pdf", "investment"),
+    ("ST_Rev-example.pdf", "short_term_reversal"),
+    ("LT_Rev-example.pdf", "long_term_reversal"),
+])
+def test_demo_paper_suggests_only_its_designated_factor(client, name, family):
+    response = client.post("/api/papers/bundled", json={"name": name})
+    assert response.status_code == 200, response.text
+    assert [factor["family"] for factor in response.json()["factors"]] == [family]
+
+
+def test_renamed_reversal_demo_is_recognised_by_content(client):
+    paper = next(path for path in retrieval.list_bundled_papers() if path.name == "LT_Rev-example.pdf")
+    response = client.post("/api/papers", files={"file": ("renamed.pdf", paper.read_bytes(), "application/pdf")})
+    assert response.status_code == 200, response.text
+    assert [factor["family"] for factor in response.json()["factors"]] == ["long_term_reversal"]

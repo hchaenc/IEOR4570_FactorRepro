@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from pydantic import ValidationError
@@ -165,15 +166,15 @@ def _submit_with_repair(llm: LLM, system: str, transcript: str, reply: dict, doc
 
 
 def extract(doc: PaperDocument, goal: str, llm: LLM, max_tool_calls: int = 4, seed_pages: int = 6,
-            deadline: float | None = None) -> ExtractionResult:
+            deadline: float | None = None, on_tool: Callable[[dict], None] | None = None) -> ExtractionResult:
     """Run the Generator. `deadline` is a time.monotonic() value; past it the model must submit."""
     t0 = time.monotonic()
     goal = goal.strip()
     if not goal:
         raise ExtractionError("the user goal is empty: say which factor to study")
-    tools = ToolBox(doc, agent="Extractor", max_calls=max_tool_calls)
+    tools = ToolBox(doc, agent="Extractor", max_calls=max_tool_calls, on_call=on_tool)
     pages, search_log = gather_context(doc, seed_queries(goal), max_pages=seed_pages)
-    tools.record("seed_search", {"queries": [s["query"] for s in search_log]},
+    tools.record("seed_search", {"queries": [s["query"] for s in search_log], "pages": pages},
                  json.dumps({"pages": pages}))
     transcript = (f"USER GOAL: {goal}\nPAPER: {doc.n_pages} pages"
                   f"{f', appendix starts on page {doc.appendix_start}' if doc.appendix_start else ''}.\n"

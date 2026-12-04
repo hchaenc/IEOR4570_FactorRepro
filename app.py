@@ -12,6 +12,7 @@ API (all JSON):
   GET  /api/papers/{id}/pages/{n}          one page's text (evidence viewer)
   GET  /api/papers/{id}/search?q=...       BM25 page search (evidence viewer)
   POST /api/extract   {paper_id, goal, use_critic}           -> ResearchSpec + retrieval and critic logs
+  POST /api/extract/stream  same request                    -> NDJSON progress and final extract result
   POST /api/plan      {paper_id, spec, start?, end?}         -> match status, differences, plan_hash
   POST /api/run       {paper_id, goal, spec?, start?, end?, approval?, use_critic}
                       approval = plan_hash to accept an approximate plan, "cancel" to stop
@@ -19,14 +20,22 @@ API (all JSON):
 """
 
 import argparse
+import asyncio
+import hashlib
+import json
+import logging
 import os
 import uuid
+from collections.abc import Callable
+from functools import lru_cache
 from pathlib import Path
+from threading import Event
 
 import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -102,6 +111,23 @@ class RunRequest(BaseModel):
 app = FastAPI(title="FactorRepro")
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
+DEMO_TARGETS = {
+    "ff1993.pdf": "value",
+    "jt1993.pdf": "momentum",
+    "HML-example.pdf": "value",
+    "Momentum-example.pdf": "momentum",
+    "RMW-example.pdf": "profitability",
+    "CMA-example.pdf": "investment",
+    "ST_Rev-example.pdf": "short_term_reversal",
+    "LT_Rev-example.pdf": "long_term_reversal",
+}
+
+
+@lru_cache(maxsize=1)
+def _demo_targets_by_id(paths: tuple[Path, ...]) -> dict[str, str]:
+    return {hashlib.sha256(path.read_bytes()).hexdigest()[:16]: DEMO_TARGETS[path.name]
+            for path in paths if path.name in DEMO_TARGETS}
+
 
 def _paper(paper_id: str) -> retrieval.PaperDocument:
     doc = retrieval.load_paper(paper_id)
@@ -118,8 +144,9 @@ def _paper(paper_id: str) -> retrieval.PaperDocument:
 
 
 def _meta(doc: retrieval.PaperDocument) -> dict:
-    """Paper meta plus a quick guess of which factor(s) it builds (goal suggestions for the UI)."""
-    return {**doc.to_meta(), "factors": detect.detect_factors(doc)}
+    targets = _demo_targets_by_id(tuple(retrieval.list_bundled_papers()))
+    factors = detect.detect_factors(doc, example_target=targets.get(doc.paper_id))
+    return {**doc.to_meta(), "factors": factors}
 
 
 @app.get("/")
@@ -175,13 +202,59 @@ def search_paper(paper_id: str, q: str, k: int = 5) -> dict:
 
 @app.post("/api/extract")
 def extract(req: ExtractRequest) -> dict:
-    doc = _paper(req.paper_id)
+    return _read_paper(req, _paper(req.paper_id))
+
+
+def _read_paper(req: ExtractRequest, doc: retrieval.PaperDocument,
+                on_progress: Callable[[str, dict], None] | None = None) -> dict:
     try:
-        return orchestrator.read_paper(doc, req.goal, use_critic=req.use_critic)
+        return orchestrator.read_paper(doc, req.goal, use_critic=req.use_critic, on_progress=on_progress)
     except orchestrator.PipelineTimeout as e:
         raise HTTPException(504, str(e)) from e
     except (LLMError, orchestrator.extractor.ExtractionError) as e:
         raise HTTPException(502, f"technical problem while reading the paper: {e}") from e
+
+
+@app.post("/api/extract/stream")
+def extract_stream(req: ExtractRequest) -> StreamingResponse:
+    doc = _paper(req.paper_id)
+
+    async def events():
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue[tuple[str, dict]] = asyncio.Queue()
+        closed = Event()
+
+        def emit(kind: str, data: dict) -> None:
+            if not closed.is_set():
+                loop.call_soon_threadsafe(queue.put_nowait, (kind, data))
+
+        def read() -> None:
+            try:
+                result = _read_paper(req, doc, on_progress=emit)
+            except HTTPException as error:
+                emit("error", {"message": error.detail})
+            except Exception:
+                logging.getLogger(__name__).exception("Unexpected error while reading the paper")
+                emit("error", {"message": "Unexpected error while reading the paper."})
+            else:
+                emit("result", result)
+
+        worker = asyncio.create_task(run_in_threadpool(read))
+        try:
+            while True:
+                try:
+                    kind, data = await asyncio.wait_for(queue.get(), timeout=10)
+                except asyncio.TimeoutError:
+                    kind, data = "heartbeat", {}
+                yield json.dumps({"type": kind, "data": data}) + "\n"
+                if kind in ("result", "error"):
+                    break
+        finally:
+            closed.set()
+            worker.cancel()
+
+    return StreamingResponse(events(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})
 
 
 @app.post("/api/plan")
