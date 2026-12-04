@@ -88,3 +88,18 @@ def test_verify_quote_tolerates_ocr_typos_but_not_changed_numbers(paper):
     assert not retrieval.verify_quote(paper, 5, "prior retums from montb t-6 to t-1, using tbe NYSE 30th and 70th percentiles")
     assert not retrieval.verify_quote(paper, 5, "prior returns from month t-12 to t-2, using the NYSE 20th and 80th percentiles")
     assert not retrieval.verify_quote(paper, 4, "prior retums from montb t-12 to t-2, using tbe NYSE 30th and 70th percentiles")
+
+
+def test_title_footnote_marks_are_stripped():
+    assert retrieval.clean_title("A five-factor asset pricing model$") == "A five-factor asset pricing model"
+    assert retrieval.clean_title("Returns to Buying Winners and Selling Losers*†") == \
+        "Returns to Buying Winners and Selling Losers"
+    assert retrieval.clean_title("Model 2") == "Model 2"
+
+
+def test_seed_queries_are_family_specific():
+    mom = retrieval.seed_queries("Rebuild the momentum strategy")
+    assert not any("Compustat" in q for q in mom)              # accounting terms only for accounting sorts
+    assert any("Compustat" in q for q in retrieval.seed_queries("Rebuild the profitability factor RMW"))
+    assert retrieval.APPENDIX_QUERY not in mom
+    assert retrieval.APPENDIX_QUERY in retrieval.seed_queries("Rebuild the momentum strategy", has_appendix=True)

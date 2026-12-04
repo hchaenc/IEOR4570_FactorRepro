@@ -34,20 +34,25 @@ MIN_LETTER_SHARE = 0.5        # share of letters among non-space characters
 
 # Query terms that usually sit next to a construction description, per factor family.
 FAMILY_QUERIES: dict[str, list[str]] = {
-    "value": ["book-to-market HML high minus low value growth portfolios", "BE/ME breakpoints June"],
+    "value": ["book-to-market HML high minus low value growth portfolios", "BE/ME breakpoints June",
+              "accounting data Compustat book equity fiscal year"],
     "momentum": ["winners losers prior returns momentum", "past returns t-12 t-2 skip month holding period"],
-    "profitability": ["operating profitability robust weak RMW"],
-    "investment": ["investment conservative aggressive CMA asset growth"],
+    "profitability": ["operating profitability robust weak RMW",
+                      "accounting data Compustat fiscal year revenues expenses book equity"],
+    "investment": ["investment conservative aggressive CMA asset growth",
+                   "accounting data Compustat total assets fiscal year"],
     "size": ["size small big market equity SMB breakpoints"],
     "short_term_reversal": ["short-term reversal prior month return"],
     "long_term_reversal": ["long-term reversal returns t-60 t-13"],
 }
+# Asked for every paper. Accounting-data terms are per family above (they only help accounting sorts), and
+# the appendix query is added only when the paper has an appendix (seed_queries(has_appendix=True)).
 GENERIC_QUERIES = [
     "portfolios formed sorted breakpoints NYSE",
     "value-weighted equal-weighted returns monthly",
-    "sample period data CRSP Compustat",
-    "appendix construction of factors",
+    "sample period data CRSP",
 ]
+APPENDIX_QUERY = "appendix construction of factors"
 
 
 class PaperReadError(ValueError):
@@ -265,11 +270,19 @@ def check_text_quality(pages: list[str]) -> None:
         raise PaperReadError("extracted text is mostly symbols; the PDF's fonts may not map to text")
 
 
+# Footnote markers that PDF text extraction glues onto a title ("A five-factor asset pricing model$", "Title*†").
+_TITLE_MARKS = re.compile(r"[\s$*†‡§¶#¹²³⁴⁵⁶⁷⁸⁹⁰,;:]+$")
+
+
+def clean_title(title: str) -> str:
+    return _TITLE_MARKS.sub("", title.strip()) or title.strip()
+
+
 def _guess_title(pages: list[str], fallback: str) -> str:
     for line in pages[0].splitlines():
         s = line.strip()
         if 15 <= len(s) <= 200 and sum(c.isalpha() for c in s) > 0.6 * len(s):
-            return s
+            return clean_title(s)
     return fallback
 
 
@@ -315,7 +328,7 @@ def load_paper(paper_id: str, workdir: Path | None = None) -> PaperDocument | No
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     pages = [(folder / "pages" / f"{i:03d}.txt").read_text(encoding="utf-8")
              for i in range(1, meta["n_pages"] + 1)]
-    return PaperDocument(meta["paper_id"], meta["title"], meta["source_name"], pages, folder,
+    return PaperDocument(meta["paper_id"], clean_title(meta["title"]), meta["source_name"], pages, folder,
                          meta.get("appendix_start"))
 
 
@@ -326,7 +339,7 @@ def list_bundled_papers() -> list[Path]:
 
 # ---------------------------------------------------------------- seed retrieval for the extractor
 
-def seed_queries(goal: str, family_hint: str | None = None) -> list[str]:
+def seed_queries(goal: str, family_hint: str | None = None, has_appendix: bool = False) -> list[str]:
     """Initial queries: the user's own goal first, then family terms if the goal names a family."""
     qs = [goal]
     g = normalize(goal)
@@ -343,6 +356,8 @@ def seed_queries(goal: str, family_hint: str | None = None) -> list[str]:
     for f in families:
         qs.extend(FAMILY_QUERIES.get(f, []))
     qs.extend(GENERIC_QUERIES)
+    if has_appendix:
+        qs.append(APPENDIX_QUERY)
     return qs
 
 

@@ -99,7 +99,9 @@ def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM 
     if critic_report:
         tool_calls.append({"agent": "Critic", "name": "review", "args": {"pages": critic_report.pages_checked},
                            "result": f"verdict={critic_report.verdict}; accepted issues="
-                                     f"{len(critic_report.accepted_issues)}; changes={len(critic_report.changes)}"})
+                                     f"{len(critic_report.accepted_issues)}; changes={len(critic_report.changes)}"
+                                     + (f"; kept after revision: {', '.join(critic_report.kept_fields)}"
+                                        if critic_report.kept_fields else "")})
         if on_progress:
             on_progress("tool", tool_calls[-1])
     for note in _retry_notes(getattr(llm, "calls", [])):

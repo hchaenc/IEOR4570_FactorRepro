@@ -684,9 +684,17 @@ function renderSpec(missing=[]) {
         sf.status === "stated" ? el("span", {class:"badge b-ok", text:"stated"}) :
         sf.status === "inferred" ? el("span", {class:"badge b-warn", text:"inferred"}) : el("span", {class:"badge b-mute", text:"unknown"});
       const ev = el("div", {class:"ev"});
-      (sf.evidence || []).forEach(e => ev.append(el("button", {class: "pg" + (e.verified === false ? " bad" : ""),
-        title: (e.verified === false ? "Quote NOT found on this page. " : "") + e.quote, text: "p" + e.page + (e.verified === false ? " ⚠" : ""),
-        onclick: () => showPage(e.page, e.quote)})));
+      // One chip per page: several quotes from the same page used to show as "p3 p3".
+      const byPage = new Map();
+      (sf.evidence || []).forEach(e => { if (!byPage.has(e.page)) byPage.set(e.page, []); byPage.get(e.page).push(e); });
+      byPage.forEach((es, page) => {
+        const good = es.filter(e => e.verified !== false), bad = good.length === 0, e0 = good[0] || es[0];
+        const quotes = [...new Set(es.map(e => e.quote).filter(Boolean))];
+        ev.append(el("button", {class: "pg" + (bad ? " bad" : ""),
+          title: (bad ? "Quote NOT found on this page. " : "") + quotes.join("\n— "),
+          text: "p" + page + (quotes.length > 1 ? " ×" + quotes.length : "") + (bad ? " ⚠" : ""),
+          onclick: () => showPage(page, e0.quote)}));
+      });
       const valCell = el("td");
       const vwrap = el("div", {class:"val"},
         el("span", {class: "v" + (sf.value === null ? " unknown" : ""), text: sf.value === null ? "not stated" : fmtVal(sf.value)}),
@@ -716,6 +724,7 @@ function renderSpec(missing=[]) {
   if (cr) notes.append(el("li", {class:"info"}, el("b", {text:"Critic: "}),
     `verdict ${cr.verdict}; ${(cr.accepted_issues||[]).length} issue(s) accepted, ${(cr.rejected_issues||[]).length} rejected` +
     ((cr.changes||[]).length ? `; changed ${cr.changes.map(c => c.field).join(", ")}` : "") +
+    ((cr.kept_fields||[]).length ? `; kept after revision: ${cr.kept_fields.join(", ")} (the page text did not support a change)` : "") +
     ((cr.reverted_fields||[]).length ? `; reverted ${cr.reverted_fields.join(", ")}` : "")));
   if (S.edited.size) notes.append(el("li", {class:"info"}, `Edited by you: ${[...S.edited].join(", ")}. These carry no page evidence.`));
   if (notes.children.length) body.append(notes);
@@ -899,7 +908,9 @@ function renderRun() {
   body.append(rl);
   if (pay.analysis && !pay.analysis.error) body.append(renderStill(pay.analysis));
   if (r.approximate) body.append(el("ul", {class:"notes"}, el("li", {class:"warn",
-    text:"This run is an approximation you approved. The reference check validates the substitute construction that was run, not the paper's own method."})));
+    text: ref && ref.n_overlap
+      ? "This run is an approximation you approved. The reference check validates the substitute construction that was run, not the paper's own method."
+      : "This run is an approximation you approved. It differs from the paper's method and has no official series to check against, so neither the paper's numbers nor this result are externally verified."})));
   body.append(el("details", {class:"rep"}, el("summary", {text:"Full text report (every number comes from the engine)"}), el("pre", {class:"report", text: r.report})));
 }
 
@@ -1028,7 +1039,13 @@ function renderTrace() {
     text:S.liveRead.stopped ? "Reading stopped" : "Live"}));
   if (!calls.length && !S.liveRead) return;
   const body = open("s4");
-  const tm = Object.assign({}, (S.reading && S.reading.timings) || {}, (S.run && S.run.timings) || {});
+  const rt = (S.reading && S.reading.timings) || {}, ut = (S.run && S.run.timings) || {};
+  const tm = Object.assign({}, rt, ut);
+  // Reading (/api/extract) and computing (/api/run) are separate requests, each with its own clock:
+  // the run's "total" covers only the run, so add the reading time unless the run did the reading itself.
+  const stepSum = o => Object.entries(o).filter(([k]) => k !== "total").reduce((a, [, v]) => a + Number(v || 0), 0);
+  if (Object.keys(rt).length || Object.keys(ut).length)
+    tm.total = ("extract" in ut ? 0 : (rt.total ?? stepSum(rt))) + (ut.total ?? stepSum(ut));
   const llm = (S.reading && S.reading.llm_calls) || [];
   const tok = llm.reduce((a, c) => [a[0] + (c.prompt_tokens || c.input_tokens || 0), a[1] + (c.completion_tokens || c.output_tokens || 0)], [0, 0]);
   const tl = el("div", {class:"timings"});

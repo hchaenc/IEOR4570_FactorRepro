@@ -163,3 +163,35 @@ def test_rule_checks_window_and_momentum_without_window():
     assert any("start lag must be >= end lag" in p["problem"] for p in probs)
     s.formation_end_lag = s.formation_end_lag.model_copy(update={"value": None, "status": "unknown"})
     assert any(p["field"] == "formation_end_lag" for p in critic.rule_checks(s))
+
+
+def test_critic_issue_kept_by_revision_is_reported(paper):
+    # Critic flags weighting with a real quote; the revision keeps the original value. The report must say
+    # which flagged field was kept instead of only "accepted issues=1; changes=0".
+    ext = _extract(paper, momentum_fields())
+    issue = {"field": "weighting", "problem": "check the weighting", "suggested_value": "equal",
+             "evidence": [{"page": 5, "quote": "Portfolio returns are value-weighted"}]}
+    llm = FakeLLM({"critic": [{"verdict": "revise", "issues": [issue]}], "revise": [submit(momentum_fields())]})
+    rep = critic.review(paper, GOAL, ext, llm)
+    assert len(rep.accepted_issues) == 1 and rep.changes == []
+    assert rep.kept_fields == ["weighting"]
+    assert rep.issue_outcomes[0]["outcome"] == "kept" and rep.issue_outcomes[0]["problem"] == "check the weighting"
+    assert any("kept 1 flagged field" in n for n in rep.notes)
+    assert rep.to_dict()["kept_fields"] == ["weighting"]
+
+
+def test_critic_fix_is_reported_as_changed(paper):
+    wrong = momentum_fields(direction=field("low_minus_high", "inferred", 5, "it buys winners and sells losers"))
+    ext = _extract(paper, wrong)
+    issue = {"field": "direction", "problem": "paper buys winners and sells losers",
+             "evidence": [{"page": 5, "quote": "it buys winners and sells losers"}]}
+    llm = FakeLLM({"critic": [{"verdict": "revise", "issues": [issue]}], "revise": [submit(momentum_fields())]})
+    rep = critic.review(paper, GOAL, ext, llm)
+    assert rep.kept_fields == [] and all(o["outcome"] == "changed" for o in rep.issue_outcomes)
+
+
+def test_long_ambiguity_is_clipped_at_a_sentence():
+    text = "First sentence about the sort order. " * 30
+    out = extractor._clip(text, 600)
+    assert len(out) <= 602 and out.endswith(". …")
+    assert extractor._clip("short", 600) == "short"
