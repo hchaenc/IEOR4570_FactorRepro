@@ -544,7 +544,8 @@ function renderSummary() {
     : !S.spec ? ["", "Read the paper", "waiting"]
     : found === 0 ? ["warn", "Read the paper", "0 of 16 fields found"] : ["done", "Read the paper", `${found} of 16 fields, with pages`]);
   // 2 match
-  const nd = p ? (p.differences || []).length : 0;
+  // count differences as rows of the table (window + skip may both differ but show as one lag row)
+  const nd = p ? Object.keys(diffsByRow()).length + (p.differences || []).filter(d => !C_TO_B[d.field]).length : 0;
   st.push(S.phase === "plan" ? ["active", "Match to data", "checking datasets…"]
     : !p ? ["", "Match to data", "waiting"]
     : p.status === "exact" ? ["done", "Match to data", `exact · ${p.execution && p.execution.preset_id || "custom"}`]
@@ -583,7 +584,7 @@ function renderSummary() {
   else if (r && r.status === "failed") { L = "✕"; lc = "lab-X"; h1 = "Computation failed"; h2 = r.error || ""; }
   else if (p && p.status === "approximate") { L = "?"; lc = "lab-C"; h1 = "Waiting for your approval";
     h2 = `The closest data (${p.execution && p.execution.preset_id}) differs from the paper in ${nd} field${nd === 1 ? "" : "s"}: ` +
-      (p.differences || []).map(d => C_FIELD_LABEL[d.field] || d.field).join(", ") + ". Review them in the table, then approve or cancel in the plan."; }
+      Object.keys(diffsByRow()).map(f => FIELD_LABEL[f] || f).join(", ") + ". Review them in the table, then approve or cancel in the plan."; }
   else if (p && p.status === "needs_information") { L = "D"; h1 = "Needs information";
     h2 = "The paper does not state: " + (p.missing || []).map(m => FIELD_LABEL[m] || m).join(", ") + ". Fill it in (edit) and the match runs again."; }
   else if (p && p.status === "unsupported") { L = "D"; lc = "lab-X"; h1 = "Not possible with this data"; h2 = p.explanation || ""; }
@@ -661,8 +662,29 @@ function renderSpec(missing=[]) {
 }
 
 function diffsByRow() {
-  const out = {};
-  for (const d of (S.plan && S.plan.differences) || []) for (const f of (C_TO_B[d.field] || [])) (out[f] = out[f] || []).push(d);
+  const out = {}, add = (f, d) => (out[f] = out[f] || []).push(d);
+  const diffs = (S.plan && S.plan.differences) || [];
+  const win = diffs.find(d => d.field === "formation_window_months"), skip = diffs.find(d => d.field === "skip_months");
+  for (const d of diffs) if (d !== win && d !== skip) for (const f of (C_TO_B[d.field] || [])) add(f, d);
+  if (win || skip) {
+    // The compiler compares (window length, months skipped); the table shows the paper's lags t−S … t−E.
+    // Convert the data back to lags so each row compares like with like: S = window + skip, E = skip + 1.
+    const S0 = Number(S.spec.formation_start_lag.value), E0 = Number(S.spec.formation_end_lag.value);
+    const known = Number.isFinite(S0) && Number.isFinite(E0) && S.spec.formation_start_lag.value !== null && S.spec.formation_end_lag.value !== null;
+    const W = win && Number.isFinite(Number(win.data)) ? Number(win.data) : known ? S0 - E0 + 1 : null;
+    const K = skip && Number.isFinite(Number(skip.data)) ? Number(skip.data) : known ? E0 - 1 : null;
+    const sev = [win, skip].filter(Boolean).some(d => d.severity === "blocking") ? "blocking"
+      : [win, skip].filter(Boolean).some(d => d.severity === "approximation") ? "approximation" : "unverified";
+    if (known && W !== null && K !== null) {
+      const dS = W + K, dE = K + 1;
+      const detail = `The data ranks on months t−${dS} to t−${dE} (${W}-month window, ${K} month${K === 1 ? "" : "s"} skipped); the paper uses t−${S0} to t−${E0}.`;
+      if (dS !== S0) add("formation_start_lag", {field:"formation_start_lag", data:String(dS), severity:sev, detail});
+      if (dE !== E0) add("formation_end_lag", {field:"formation_end_lag", data:String(dE), severity:sev, detail});
+    } else {  // lags not both known: show the compiler's own terms, labelled
+      if (win) add("formation_start_lag", {...win, data:`${win.data}-month window`});
+      if (skip) add("formation_end_lag", {...skip, data:`${skip.data} month${Number(skip.data) === 1 ? "" : "s"} skipped`});
+    }
+  }
   return out;
 }
 function dataCell(f, ds, missing) {
@@ -727,8 +749,8 @@ function renderPlan() {
   if ((p.missing || []).length) body.append(el("p", {class:"muted"}, "Missing: ",
     ...p.missing.map((m,i) => [i ? ", " : "", el("a", {href:"#row-"+m, text: FIELD_LABEL[m] || m})])));
   const diffs = (p.differences || []).filter(d => !C_TO_B[d.field]);
-  if ((p.differences || []).length > diffs.length)
-    body.append(el("p", {class:"muted", style:"margin:0 0 8px"}, `${(p.differences || []).length - diffs.length} difference(s) are marked in the table above (Data column).`));
+  const nRows = Object.keys(diffsByRow()).length;
+  if (nRows) body.append(el("p", {class:"muted", style:"margin:0 0 8px"}, `${nRows} difference${nRows === 1 ? " is" : "s are"} marked in the table above (Data column).`));
   if (diffs.length) {
     const tb = el("tbody");
     diffs.forEach(d => {
