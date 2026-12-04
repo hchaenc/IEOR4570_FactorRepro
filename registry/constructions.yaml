@@ -90,6 +90,22 @@ presets:
     description: Fama-French long-term reversal (t-60 to t-13 losers minus winners).
     reference: {dataset: ff_lt_reversal_monthly, column: LT_Rev}
 
+  smb_2x3:
+    template: custom_legs
+    dataset: port6_size_bm_vw_monthly
+    description: >
+      Fama-French (1993) SMB, small minus big: average of the three small portfolios minus the average of
+      the three big ones from the 2x3 size x book-to-market sort. (The 5-factor file's SMB averages three
+      different sorts and is a different series, so it is not the reference here.)
+    legs:
+      - {column: SMALL LoBM, weight: 0.333333333333333}
+      - {column: ME1 BM2, weight: 0.333333333333333}
+      - {column: SMALL HiBM, weight: 0.333333333333334}
+      - {column: BIG LoBM, weight: -0.333333333333333}
+      - {column: ME2 BM2, weight: -0.333333333333333}
+      - {column: BIG HiBM, weight: -0.333333333333334}
+    reference: {dataset: ff3_factors_monthly, column: SMB}
+
   # A6: no official series exists for these, so they can never be labelled "validated".
   mom_decile_vw:
     template: extreme_spread
@@ -106,6 +122,80 @@ presets:
     description: >
       Momentum decile spread, equal-weighted. Closest available approximation of Jegadeesh-Titman (1993)
       J=12/K=1 decile portfolios: JT skip no month and hold overlapping portfolios; this skips month t-1.
+
+  # More factors (2026-12-04): decile spreads on one-way sorts. No official series -> label B at best.
+  ac_decile_vw:
+    template: extreme_spread
+    dataset: port10_ac_vw_monthly
+    characteristic: accruals
+    direction: low_minus_high
+    description: "Accruals: low-accrual minus high-accrual decile, value-weighted. Sloan (1996)."
+  ac_decile_ew:
+    template: extreme_spread
+    dataset: port10_ac_ew_monthly
+    characteristic: accruals
+    direction: low_minus_high
+    description: "Accruals: low-accrual minus high-accrual decile, equal-weighted. Sloan (1996)."
+  ni_decile_vw:
+    template: extreme_spread
+    dataset: port10_ni_vw_monthly
+    characteristic: net_issuance
+    direction: low_minus_high
+    description: "Net share issues: low-issuance (incl. repurchasers) minus high-issuance decile, value-weighted. Pontiff and Woodgate (2008)."
+  ni_decile_ew:
+    template: extreme_spread
+    dataset: port10_ni_ew_monthly
+    characteristic: net_issuance
+    direction: low_minus_high
+    description: "Net share issues: low-issuance (incl. repurchasers) minus high-issuance decile, equal-weighted. Pontiff and Woodgate (2008)."
+  beta_decile_vw:
+    template: extreme_spread
+    dataset: port10_beta_vw_monthly
+    characteristic: beta
+    direction: low_minus_high
+    description: "Low beta minus high beta decile (raw returns; not beta-neutral like BAB), value-weighted. Frazzini and Pedersen (2014) style."
+  beta_decile_ew:
+    template: extreme_spread
+    dataset: port10_beta_ew_monthly
+    characteristic: beta
+    direction: low_minus_high
+    description: "Low beta minus high beta decile (raw returns; not beta-neutral like BAB), equal-weighted. Frazzini and Pedersen (2014) style."
+  var_decile_vw:
+    template: extreme_spread
+    dataset: port10_var_vw_monthly
+    characteristic: volatility
+    direction: low_minus_high
+    description: "Low total volatility minus high total volatility decile, value-weighted. Ang, Hodrick, Xing and Zhang (2006) style."
+  var_decile_ew:
+    template: extreme_spread
+    dataset: port10_var_ew_monthly
+    characteristic: volatility
+    direction: low_minus_high
+    description: "Low total volatility minus high total volatility decile, equal-weighted. Ang, Hodrick, Xing and Zhang (2006) style."
+  resvar_decile_vw:
+    template: extreme_spread
+    dataset: port10_resvar_vw_monthly
+    characteristic: idiosyncratic_volatility
+    direction: low_minus_high
+    description: "Low idiosyncratic volatility minus high decile, value-weighted. Ang, Hodrick, Xing and Zhang (2006)."
+  resvar_decile_ew:
+    template: extreme_spread
+    dataset: port10_resvar_ew_monthly
+    characteristic: idiosyncratic_volatility
+    direction: low_minus_high
+    description: "Low idiosyncratic volatility minus high decile, equal-weighted. Ang, Hodrick, Xing and Zhang (2006)."
+  ep_decile_vw:
+    template: extreme_spread
+    dataset: port10_ep_vw_monthly
+    characteristic: earnings_to_price
+    direction: high_minus_low
+    description: "Earnings yield: high E/P minus low E/P decile, value-weighted. Basu (1977)."
+  ep_decile_ew:
+    template: extreme_spread
+    dataset: port10_ep_ew_monthly
+    characteristic: earnings_to_price
+    direction: high_minus_low
+    description: "Earnings yield: high E/P minus low E/P decile, equal-weighted. Basu (1977)."
 
 # Factor models for engine/regression.py (spanning tests). Each factor is an official series; it is used
 # only to EXPLAIN a computed result, after the computation.

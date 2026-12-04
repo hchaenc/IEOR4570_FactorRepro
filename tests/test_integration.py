@@ -92,7 +92,7 @@ def test_tolerance_agrees_with_engine():
 def test_every_candidate_preset_has_a_capability(preset):
     cap = capability.preset_capability(preset)
     assert cap.units == "percent" and cap.coverage_end == "2026-09"
-    assert (cap.reference_series is None) == preset.startswith("mom_decile")
+    assert (cap.reference_series is None) == ("_decile_" in preset)  # decile spreads have no official series
 
 
 @real
@@ -182,3 +182,54 @@ def test_bad_execution_spec_is_a_plan_failure_not_a_crash():
     outcome, payload = run_execution_spec(bad)
     assert not outcome.success and "covers" in outcome.failure_reason and payload is None
     assert policy.assign_label(Verdict.EXACT, outcome, 2.0).label == Label.FAILURE
+
+
+@real
+def test_ff1993_smb_is_exact_and_matches_the_official_series():
+    spec = b_spec(**{**value_fields(), "factor_family": field("size", "stated", 2, "SMB"),
+                     "direction": field("low_minus_high", "stated", 2, "small minus big")})
+    p = plan_execution(spec)
+    assert p["status"] == "exact" and p["execution"]["preset_id"] == "smb_2x3"
+    outcome, payload = run_execution_spec(ExecutionSpec.model_validate(p["execution_spec"]))
+    assert outcome.success and payload["validated"]
+    assert outcome.reference_comparison.max_err_bps <= RULES["reference_comparison"]["tolerance_bps"]
+
+
+def one_way_fields(family: str, sort_var: str, weighting: str = "value", rebalancing: str = "annually in June",
+                   holding: int = 12) -> dict:
+    return dict(
+        factor_family=field(family, "stated", 2, "the anomaly"),
+        sort_variables=field([sort_var], "stated", 2, "sorted into deciles"),
+        sort_shape=field("10", "stated", 2, "ten portfolios"),
+        breakpoints=field("NYSE decile breakpoints", "stated", 2, "NYSE breakpoints"),
+        formation_start_lag=field(None, "unknown"), formation_end_lag=field(None, "unknown"),
+        rebalancing=field(rebalancing, "stated", 2, "portfolios are formed"),
+        holding_period_months=field(holding, "stated", 2, "held"),
+        weighting=field(weighting, "stated", 2, "weighted returns"),
+        sample_start=field("1963-07", "stated", 2, "July 1963"), sample_end=field("1991-12", "stated", 2, "1991"),
+    )
+
+
+@real
+@pytest.mark.parametrize("family,sort_var,weighting,rebalancing,holding,preset", [
+    ("accruals", "accruals", "equal", "annually in June", 12, "ac_decile_ew"),        # Sloan (1996) style
+    ("net_issuance", "net_issuance", "value", "annually in June", 12, "ni_decile_vw"),
+    ("low_beta", "beta", "value", "annually in June", 12, "beta_decile_vw"),
+    ("low_volatility", "volatility", "value", "monthly", 1, "var_decile_vw"),
+    ("idiosyncratic_volatility", "idiosyncratic_volatility", "value", "monthly", 1, "resvar_decile_vw"),
+    ("earnings_yield", "earnings_to_price", "equal", "annually in June", 12, "ep_decile_ew"),
+])
+def test_new_one_way_factors_plan_exact_and_run_as_label_b(family, sort_var, weighting, rebalancing, holding, preset):
+    p = plan_execution(b_spec(**one_way_fields(family, sort_var, weighting, rebalancing, holding)))
+    assert p["status"] == "exact" and p["execution"]["preset_id"] == preset, (p["status"], p["differences"])
+    assert p["label_target"] == "B"  # no official series to validate against
+    outcome, payload = run_execution_spec(ExecutionSpec.model_validate(p["execution_spec"]))
+    assert outcome.success and outcome.reference_comparison is None and payload["reference"] is None
+
+
+@real
+def test_quintile_paper_on_decile_data_needs_approval():
+    f = one_way_fields("low_volatility", "volatility", "value", "monthly", 1)
+    f["sort_shape"] = field("5", "stated", 2, "quintile portfolios")
+    p = plan_execution(b_spec(**f))
+    assert p["status"] == "approximate" and [d["field"] for d in p["differences"]] == ["n_groups"]
