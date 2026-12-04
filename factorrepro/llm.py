@@ -8,8 +8,12 @@ Environment:
   FACTORREPRO_MODEL      default "vertex_ai/gemini-3.5-flash"
   GOOGLE_CLOUD_PROJECT   Vertex AI project (Cloud Run: the service's project)
   GOOGLE_CLOUD_LOCATION  default "global" (newer Gemini models may not be in a regional endpoint)
-  FACTORREPRO_LLM_TIMEOUT  seconds per call, default 90
-  FACTORREPRO_LLM_RETRIES  retries on rate limits (429) and other transient errors, default 3
+  FACTORREPRO_LLM_TIMEOUT  seconds per attempt, default 90 (never past the run's deadline)
+  FACTORREPRO_LLM_RETRIES  extra attempts after a rate limit (429) or other transient error, default 3
+
+Retries are done here, not inside LiteLLM, so that (1) no attempt or backoff wait runs past the run's
+time budget (the orchestrator sets `deadline`) and (2) every attempt and every second spent waiting is
+recorded in CallRecord and shows up in the trace instead of disappearing into one slow call.
 
 Tests pass a fake `LLM` object instead of calling a model.
 """
@@ -38,9 +42,38 @@ class CallRecord:
     output_tokens: int | None = None
     ok: bool = True
     error: str | None = None
+    attempts: int = 1             # 1 = no retry
+    retry_wait_s: float = 0.0     # seconds slept between attempts (backoff)
+    retry_errors: list[str] = field(default_factory=list)  # short reason per failed attempt
 
     def to_dict(self) -> dict:
-        return self.__dict__.copy()
+        d = self.__dict__.copy()
+        d["retry_errors"] = list(self.retry_errors)
+        return d
+
+
+# Provider errors worth another attempt: rate limits, overload, timeouts, dropped connections.
+# Checked by class name / status code so this module does not need litellm's exception classes.
+_TRANSIENT_NAMES = {"RateLimitError", "Timeout", "APITimeoutError", "APIConnectionError",
+                    "ServiceUnavailableError", "InternalServerError"}
+_TRANSIENT_STATUS = {408, 429, 500, 502, 503, 504}
+
+
+def is_rate_limited(e: Exception) -> bool:
+    msg = str(e).lower()
+    return (type(e).__name__ == "RateLimitError" or getattr(e, "status_code", None) == 429
+            or "429" in msg or "resource_exhausted" in msg)
+
+
+def is_transient(e: Exception) -> bool:
+    return (is_rate_limited(e) or type(e).__name__ in _TRANSIENT_NAMES
+            or getattr(e, "status_code", None) in _TRANSIENT_STATUS)
+
+
+def short_error(e: Exception) -> str:
+    if is_rate_limited(e):
+        return "429 rate limit"
+    return f"{type(e).__name__}: {str(e)[:120]}"
 
 
 class LLM(Protocol):
@@ -75,6 +108,9 @@ class LiteLLMClient:
     model: str = field(default_factory=lambda: os.environ.get("FACTORREPRO_MODEL", "vertex_ai/gemini-3.5-flash"))
     timeout: float = field(default_factory=lambda: float(os.environ.get("FACTORREPRO_LLM_TIMEOUT", 90)))
     retries: int = field(default_factory=lambda: int(os.environ.get("FACTORREPRO_LLM_RETRIES", 3)))
+    # time.monotonic() value set by the orchestrator: no attempt or backoff wait goes past it.
+    deadline: float | None = None
+    min_attempt_s: float = 15.0   # don't start an attempt with less time than this left
     # Gemini 3+ ignores/rejects sampling params (LiteLLM raises UnsupportedParamsError), so none by default.
     temperature: float | None = field(default_factory=lambda: (
         float(os.environ["FACTORREPRO_TEMPERATURE"]) if os.environ.get("FACTORREPRO_TEMPERATURE") else None))
@@ -100,35 +136,46 @@ class LiteLLMClient:
         retries = max(0, self.retries)
         try:
             for attempt in range(retries + 1):
+                rec.attempts = attempt + 1
+                left = self._time_left()
+                if left is not None and left < self.min_attempt_s:
+                    raise LLMError(f"model call skipped ({purpose}): only {max(left, 0):.0f}s of the time "
+                                   f"budget left" + (f" after {attempt} rate-limited attempt(s)" if attempt else ""))
                 try:
                     resp = litellm.completion(
                         model=self.model,
                         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
                         response_format={"type": "json_object"},
-                        timeout=self.timeout,
-                        num_retries=0,
-                        drop_params=True,
+                        timeout=self.timeout if left is None else max(1.0, min(self.timeout, left)),
+                        num_retries=0,  # retries happen here, where they are timed and recorded
+                        drop_params=True,  # drop any parameter the model does not support instead of failing
                         **kwargs,
                     )
                     break
                 except Exception as e:
-                    status = getattr(e, "status_code", None)
-                    rate_limited = isinstance(e, litellm.RateLimitError) or status == 429
-                    transient = (rate_limited or status in (408, 500, 502, 503, 504)
-                                 or isinstance(e, (litellm.Timeout, litellm.APIConnectionError)))
-                    if not transient:
+                    rate_limited = is_rate_limited(e)
+                    if not is_transient(e):
                         raise
+                    provider = "Vertex AI" if self.model.startswith("vertex_ai/") else self.model
                     if attempt == retries:
                         if rate_limited:
-                            provider = "Vertex AI" if self.model.startswith("vertex_ai/") else self.model
                             raise LLMError(
                                 f"{provider} returned HTTP 429 during {purpose} after "
                                 f"{attempt + 1} attempts. Wait a moment and try reading the paper again."
                             ) from e
                         raise
+                    rec.retry_errors.append(short_error(e))
                     # Give provider capacity time to recover and stagger concurrent retries.
-                    delay = min(2 ** (attempt + 1), 16)
-                    time.sleep(delay + random.uniform(0, 1))
+                    delay = min(2 ** (attempt + 1), 16) + random.uniform(0, 1)
+                    left = self._time_left()
+                    if left is not None and left - delay < self.min_attempt_s:
+                        raise LLMError(
+                            f"{provider} returned {'HTTP 429' if rate_limited else type(e).__name__} during "
+                            f"{purpose} after {attempt + 1} attempt(s); stopped retrying to stay inside the "
+                            f"time budget. Wait a moment and try reading the paper again."
+                        ) from e
+                    time.sleep(delay)
+                    rec.retry_wait_s = round(rec.retry_wait_s + delay, 1)
             text = resp.choices[0].message.content or ""
             usage = getattr(resp, "usage", None)
             if usage is not None:
@@ -144,6 +191,9 @@ class LiteLLMClient:
         finally:
             rec.seconds = round(time.monotonic() - t0, 3)
             self.calls.append(rec)
+
+    def _time_left(self) -> float | None:
+        return None if self.deadline is None else self.deadline - time.monotonic()
 
 
 def default_llm() -> LLM:

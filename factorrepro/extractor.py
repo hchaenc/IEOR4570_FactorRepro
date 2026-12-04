@@ -57,7 +57,11 @@ RULES = """Rules:
   and (2-12) returns, respectively"). Pair each factor with its own item in order, and keep only the one
   the goal asks about. factor_family must be the family the goal names when the paper builds it.
 - If two passages disagree (e.g. main text vs appendix), report the one that defines the construction and
-  list the conflict in ambiguities."""
+  list the conflict in ambiguities.
+- Ambiguities describe what the paper says, neutrally and in at most two sentences. Do not call the paper's
+  wording a typo or an error: terms like "top decile" can depend on the sort order the paper states
+  (ranked in ascending order, the first or "top" portfolio holds the lowest returns). Quote the wording and
+  say how you read it."""
 
 
 def fields_help() -> str:
@@ -97,6 +101,16 @@ class ExtractionResult:
 
 # ------------------------------------------------------------------ spec building and evidence
 
+def _clip(text: str, limit: int) -> str:
+    """Shorten at a sentence end where possible, and say so, instead of cutting mid-word."""
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind(". "), cut.rfind("; "))
+    return (cut[:end + 1] if end > limit // 2 else cut.rstrip()) + " …"
+
+
 def build_spec(payload: dict, paper_id: str, goal: str) -> ResearchSpec:
     """Model JSON -> validated ResearchSpec. Unknown field names are an error; missing fields are unknown."""
     fields = payload.get("fields")
@@ -107,7 +121,7 @@ def build_spec(payload: dict, paper_id: str, goal: str) -> ResearchSpec:
         raise ValueError(f"unknown field names {extra}; allowed: {list(SPEC_FIELDS)}")
     data: dict = {"paper_id": paper_id, "user_goal": goal,
                   "target_description": str(payload.get("target_description") or "")[:300],
-                  "ambiguities": [str(a)[:400] for a in (payload.get("ambiguities") or [])][:10]}
+                  "ambiguities": [_clip(str(a), 600) for a in (payload.get("ambiguities") or [])][:10]}
     for name in SPEC_FIELDS:
         f = fields.get(name)
         if f is None:
@@ -177,7 +191,8 @@ def extract(doc: PaperDocument, goal: str, llm: LLM, max_tool_calls: int = 4, se
     if not goal:
         raise ExtractionError("the user goal is empty: say which factor to study")
     tools = ToolBox(doc, agent="Extractor", max_calls=max_tool_calls, on_call=on_tool)
-    pages, search_log = gather_context(doc, seed_queries(goal), max_pages=seed_pages)
+    pages, search_log = gather_context(doc, seed_queries(goal, has_appendix=bool(doc.appendix_start)),
+                                       max_pages=seed_pages)
     tools.record("seed_search", {"queries": [s["query"] for s in search_log], "pages": pages},
                  json.dumps({"pages": pages}))
     transcript = (f"USER GOAL: {goal}\nPAPER: {doc.n_pages} pages"

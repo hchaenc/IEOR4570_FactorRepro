@@ -40,6 +40,8 @@ Rules:
 - Raise an issue only when the page text shows the form is wrong, a claim is unsupported, or a stated detail
   was missed. Every issue must quote the page that shows the problem (verbatim, with page number).
 - "unknown" is correct when the pages do not say it. Do not ask for a value the paper does not give.
+- List ONLY fields that need a change. Do not list a field to confirm it is right: an issue whose
+  suggested_value equals the form's value is not an issue. If nothing needs changing, verdict is "ok".
 - You cannot see any return data and must not reason about what numbers the factor should produce.
 
 Reply with JSON:
@@ -68,11 +70,18 @@ class CriticReport:
     pages_checked: list[int]
     seconds: float = 0.0
     notes: list[str] = field(default_factory=list)
+    # One entry per issue sent to the revision: was the flagged field changed or kept, and why it was raised.
+    issue_outcomes: list[dict] = field(default_factory=list)
+    # "issues" that only restate the form's current value: not sent to the revision (saves a model call)
+    confirmed_issues: list[dict] = field(default_factory=list)
+    kept_fields: list[str] = field(default_factory=list)  # flagged, but the revision kept the value
 
     def to_dict(self) -> dict:
         return {"verdict": self.verdict, "rule_issues": self.rule_issues, "model_issues": self.model_issues,
                 "accepted_issues": self.accepted_issues, "rejected_issues": self.rejected_issues,
                 "revised": self.revised, "changes": self.changes, "reverted_fields": self.reverted_fields,
+                "issue_outcomes": self.issue_outcomes, "kept_fields": self.kept_fields,
+                "confirmed_issues": self.confirmed_issues,
                 "downgraded_fields": self.downgraded_fields, "pages_checked": self.pages_checked,
                 "spec_before": self.spec_before.model_dump(), "spec_after": self.spec_after.model_dump(),
                 "seconds": self.seconds, "notes": self.notes}
@@ -172,9 +181,12 @@ def review(doc: PaperDocument, goal: str, extraction: extractor.ExtractionResult
     raw_issues = reply.get("issues") or []
     if not isinstance(raw_issues, list):
         raw_issues = []
-    accepted, rejected = [], []
+    accepted, rejected, confirmed = [], [], []
     for it in raw_issues:
         if not isinstance(it, dict):
+            continue
+        if is_confirmation(it, spec):
+            confirmed.append(it)
             continue
         ok, why = _accept(it, doc)
         (accepted if ok else rejected).append(it if ok else dict(it, rejected_because=why))
@@ -192,9 +204,70 @@ def review(doc: PaperDocument, goal: str, extraction: extractor.ExtractionResult
             notes.append(f"revision changed unflagged fields {reverted}; those changes were reverted")
     extractor.verify_evidence(after, doc)
     downgraded = extractor.enforce_evidence(after)
+    outcomes, kept = issue_outcomes(to_fix, before, after)
+    if confirmed:
+        notes.append(f"{len(confirmed)} critic item(s) only confirmed the current value "
+                     f"({', '.join(str(c.get('field')) for c in confirmed)}); not sent for revision")
+    if kept:
+        notes.append(f"revision kept {len(kept)} flagged field(s) unchanged ({', '.join(kept)}): the generator "
+                     "re-read the quoted pages and did not find support for a change")
     return CriticReport(
         verdict="revise" if to_fix else "ok", rule_issues=rules, model_issues=raw_issues,
         accepted_issues=accepted, rejected_issues=rejected, revised=revised,
         changes=diff_specs(before, after), reverted_fields=reverted, downgraded_fields=downgraded,
         spec_before=before, spec_after=after, pages_checked=pages,
-        seconds=round(time.monotonic() - t0, 3), notes=notes)
+        seconds=round(time.monotonic() - t0, 3), notes=notes, issue_outcomes=outcomes, kept_fields=kept,
+        confirmed_issues=confirmed)
+
+
+def _norm_value(v):
+    """Comparable form of a field value: case/space-insensitive, lists and "a, b" strings as sorted tuples."""
+    if isinstance(v, (list, tuple)):
+        return tuple(sorted(str(_norm_value(x)) for x in v))
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = " ".join(str(v).strip().lower().split())
+    try:
+        return float(t)
+    except ValueError:
+        pass
+    if "," in t:
+        return tuple(sorted(x.strip() for x in t.split(",") if x.strip()))
+    return t
+
+
+def is_confirmation(issue: dict, spec: ResearchSpec) -> bool:
+    """True when the critic's "issue" suggests exactly what the form already says (value and status)."""
+    name = issue.get("field")
+    if name not in SPEC_FIELDS or "suggested_value" not in issue or issue.get("suggested_value") is None:
+        return False
+    current = getattr(spec, name)
+    if current.value is None or _norm_value(issue["suggested_value"]) != _norm_value(current.value):
+        return False
+    status = issue.get("suggested_status")
+    return status in (None, "", current.status)
+
+
+def issue_outcomes(issues: list[dict], before: ResearchSpec, after: ResearchSpec) -> tuple[list[dict], list[str]]:
+    """For each issue sent to the revision: the field before/after and whether it changed.
+
+    "accepted issues=3; changes=0" used to look like the critic was ignored; this says which flagged
+    fields the revision kept and why each was raised, so the trace explains it.
+    """
+    out, kept = [], []
+    for it in issues:
+        name = it.get("field")
+        if name not in SPEC_FIELDS:
+            continue
+        b, a = getattr(before, name), getattr(after, name)
+        changed = (b.value, b.status) != (a.value, a.status)
+        out.append({"field": name, "source": it.get("source", "critic"), "problem": it.get("problem"),
+                    "suggested_value": it.get("suggested_value"),
+                    "before": {"value": b.value, "status": b.status},
+                    "after": {"value": a.value, "status": a.status},
+                    "outcome": "changed" if changed else "kept"})
+        if not changed and name not in kept:
+            kept.append(name)
+    return out, kept

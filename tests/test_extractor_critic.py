@@ -165,6 +165,7 @@ def test_rule_checks_window_and_momentum_without_window():
     assert any(p["field"] == "formation_end_lag" for p in critic.rule_checks(s))
 
 
+<<<<<<< HEAD
 def _reversal_spec(goal: str, family: str, start: int, end: int) -> ResearchSpec:
     ev = {"status": "stated", "evidence": [{"page": 1, "quote": "abc"}]}
     return ResearchSpec.model_validate({
@@ -200,3 +201,62 @@ def test_detect_counts_shared_noun_for_both_reversals():
     doc = PaperDocument(paper_id="x" * 16, source_name="x.pdf", title="x", pages=[text])
     got = {d["family"]: d["score"] for d in detect_factors(doc)}
     assert got["long_term_reversal"] == 4 and got["short_term_reversal"] == 3
+=======
+def test_critic_issue_kept_by_revision_is_reported(paper):
+    # Critic flags weighting with a real quote; the revision keeps the original value. The report must say
+    # which flagged field was kept instead of only "accepted issues=1; changes=0".
+    ext = _extract(paper, momentum_fields())
+    issue = {"field": "weighting", "problem": "check the weighting", "suggested_value": "equal",
+             "evidence": [{"page": 5, "quote": "Portfolio returns are value-weighted"}]}
+    llm = FakeLLM({"critic": [{"verdict": "revise", "issues": [issue]}], "revise": [submit(momentum_fields())]})
+    rep = critic.review(paper, GOAL, ext, llm)
+    assert len(rep.accepted_issues) == 1 and rep.changes == []
+    assert rep.kept_fields == ["weighting"]
+    assert rep.issue_outcomes[0]["outcome"] == "kept" and rep.issue_outcomes[0]["problem"] == "check the weighting"
+    assert any("kept 1 flagged field" in n for n in rep.notes)
+    assert rep.to_dict()["kept_fields"] == ["weighting"]
+
+
+def test_critic_fix_is_reported_as_changed(paper):
+    wrong = momentum_fields(direction=field("low_minus_high", "inferred", 5, "it buys winners and sells losers"))
+    ext = _extract(paper, wrong)
+    issue = {"field": "direction", "problem": "paper buys winners and sells losers",
+             "evidence": [{"page": 5, "quote": "it buys winners and sells losers"}]}
+    llm = FakeLLM({"critic": [{"verdict": "revise", "issues": [issue]}], "revise": [submit(momentum_fields())]})
+    rep = critic.review(paper, GOAL, ext, llm)
+    assert rep.kept_fields == [] and all(o["outcome"] == "changed" for o in rep.issue_outcomes)
+
+
+def test_long_ambiguity_is_clipped_at_a_sentence():
+    text = "First sentence about the sort order. " * 30
+    out = extractor._clip(text, 600)
+    assert len(out) <= 602 and out.endswith(". …")
+    assert extractor._clip("short", 600) == "short"
+
+
+def test_critic_items_that_restate_the_form_do_not_trigger_a_revision(paper):
+    # A critic that "confirms" fields (suggested value == current value) must not cost a revise call.
+    ext = _extract(paper, momentum_fields())
+    w = ext.spec.weighting
+    confirm = {"field": "weighting", "problem": "confirmed", "suggested_value": str(w.value).upper(),
+               "suggested_status": w.status, "evidence": [{"page": 5, "quote": "Portfolio returns are value-weighted"}]}
+    llm = FakeLLM({"critic": [{"verdict": "revise", "issues": [confirm]}]})
+    rep = critic.review(paper, GOAL, ext, llm)
+    assert llm.purposes() == ["critic"]                 # no revise call
+    assert rep.verdict == "ok" and not rep.revised and rep.accepted_issues == []
+    assert [c["field"] for c in rep.confirmed_issues] == ["weighting"]
+
+
+def test_is_confirmation_compares_values_loosely():
+    s = ResearchSpec.model_validate({
+        "paper_id": "p", "user_goal": "g",
+        "sort_variables": {"value": ["size", "profitability"], "status": "stated",
+                           "evidence": [{"page": 1, "quote": "abc"}]},
+        "holding_period_months": {"value": 12, "status": "inferred", "evidence": [{"page": 1, "quote": "abc"}]}})
+    assert critic.is_confirmation({"field": "sort_variables", "suggested_value": "Profitability, size"}, s)
+    assert critic.is_confirmation({"field": "holding_period_months", "suggested_value": "12"}, s)
+    assert not critic.is_confirmation({"field": "holding_period_months", "suggested_value": 12,
+                                       "suggested_status": "stated"}, s)   # status change is a real issue
+    assert not critic.is_confirmation({"field": "holding_period_months", "suggested_value": 6}, s)
+    assert not critic.is_confirmation({"field": "holding_period_months", "problem": "no suggestion"}, s)
+>>>>>>> origin/main
