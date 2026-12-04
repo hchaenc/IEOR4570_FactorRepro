@@ -232,6 +232,28 @@ def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+# Bump when page-text extraction changes, so papers cached with the old text are read again.
+TEXT_VERSION = 2
+
+# Some publisher PDFs (e.g. Elsevier's JFE) set math symbols in a font without a Unicode map. pypdf then
+# emits glyph names or Latin-1 stand-ins: "2/C23" for 2×3, "/C00.09" for −0.09, "t¼/C05.18" for t=−5.18,
+# "EðYtþτÞ" for E(Yt+τ). fontTools does not help: the font itself carries no mapping.
+_GLYPH_SIGNATURE = re.compile(r"/C[02]")
+_MATH_GLYPHS = [("/C0", "−"), ("/C2", "×"), ("¼", "="), ("þ", "+"), ("ð", "("), ("Þ", ")")]
+
+
+def repair_math_glyphs(pages: list[str]) -> list[str]:
+    """Map the unmapped math glyphs back, only in documents that show the glyph-name pattern."""
+    if not any(_GLYPH_SIGNATURE.search(p) for p in pages):
+        return pages
+    out = []
+    for p in pages:
+        for bad, good in _MATH_GLYPHS:
+            p = p.replace(bad, good)
+        out.append(p)
+    return out
+
+
 def extract_pages(data: bytes) -> list[str]:
     from pypdf import PdfReader
     from pypdf.errors import PdfReadError as _PdfErr
@@ -247,7 +269,7 @@ def extract_pages(data: bytes) -> list[str]:
         n = len(reader.pages)
         if n > MAX_PAGES:
             raise PaperReadError(f"PDF has {n} pages; the limit is {MAX_PAGES}. Upload the relevant section.")
-        return [(pg.extract_text() or "") for pg in reader.pages]
+        return repair_math_glyphs([(pg.extract_text() or "") for pg in reader.pages])
     except PaperReadError:
         raise
     except (_PdfErr, ValueError, KeyError, OSError) as e:
@@ -315,7 +337,8 @@ def _save(doc: PaperDocument) -> None:
     pages_dir.mkdir(parents=True, exist_ok=True)
     for i, text in enumerate(doc.pages, start=1):
         (pages_dir / f"{i:03d}.txt").write_text(text, encoding="utf-8")
-    (doc.folder / "meta.json").write_text(json.dumps(doc.to_meta(), indent=2), encoding="utf-8")
+    meta = {**doc.to_meta(), "text_version": TEXT_VERSION}
+    (doc.folder / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
 
 def load_paper(paper_id: str, workdir: Path | None = None) -> PaperDocument | None:
@@ -326,6 +349,8 @@ def load_paper(paper_id: str, workdir: Path | None = None) -> PaperDocument | No
     if not meta_path.exists():
         return None
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    if meta.get("text_version") != TEXT_VERSION:
+        return None  # cached with an older text extraction: read the PDF again
     pages = [(folder / "pages" / f"{i:03d}.txt").read_text(encoding="utf-8")
              for i in range(1, meta["n_pages"] + 1)]
     return PaperDocument(meta["paper_id"], clean_title(meta["title"]), meta["source_name"], pages, folder,

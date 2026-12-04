@@ -195,3 +195,30 @@ def test_long_ambiguity_is_clipped_at_a_sentence():
     out = extractor._clip(text, 600)
     assert len(out) <= 602 and out.endswith(". …")
     assert extractor._clip("short", 600) == "short"
+
+
+def test_critic_items_that_restate_the_form_do_not_trigger_a_revision(paper):
+    # A critic that "confirms" fields (suggested value == current value) must not cost a revise call.
+    ext = _extract(paper, momentum_fields())
+    w = ext.spec.weighting
+    confirm = {"field": "weighting", "problem": "confirmed", "suggested_value": str(w.value).upper(),
+               "suggested_status": w.status, "evidence": [{"page": 5, "quote": "Portfolio returns are value-weighted"}]}
+    llm = FakeLLM({"critic": [{"verdict": "revise", "issues": [confirm]}]})
+    rep = critic.review(paper, GOAL, ext, llm)
+    assert llm.purposes() == ["critic"]                 # no revise call
+    assert rep.verdict == "ok" and not rep.revised and rep.accepted_issues == []
+    assert [c["field"] for c in rep.confirmed_issues] == ["weighting"]
+
+
+def test_is_confirmation_compares_values_loosely():
+    s = ResearchSpec.model_validate({
+        "paper_id": "p", "user_goal": "g",
+        "sort_variables": {"value": ["size", "profitability"], "status": "stated",
+                           "evidence": [{"page": 1, "quote": "abc"}]},
+        "holding_period_months": {"value": 12, "status": "inferred", "evidence": [{"page": 1, "quote": "abc"}]}})
+    assert critic.is_confirmation({"field": "sort_variables", "suggested_value": "Profitability, size"}, s)
+    assert critic.is_confirmation({"field": "holding_period_months", "suggested_value": "12"}, s)
+    assert not critic.is_confirmation({"field": "holding_period_months", "suggested_value": 12,
+                                       "suggested_status": "stated"}, s)   # status change is a real issue
+    assert not critic.is_confirmation({"field": "holding_period_months", "suggested_value": 6}, s)
+    assert not critic.is_confirmation({"field": "holding_period_months", "problem": "no suggestion"}, s)

@@ -103,3 +103,26 @@ def test_seed_queries_are_family_specific():
     assert any("Compustat" in q for q in retrieval.seed_queries("Rebuild the profitability factor RMW"))
     assert retrieval.APPENDIX_QUERY not in mom
     assert retrieval.APPENDIX_QUERY in retrieval.seed_queries("Rebuild the momentum strategy", has_appendix=True)
+
+
+def test_unmapped_math_glyphs_are_repaired():
+    pages = ["independent 2/C23 sorts; intercept /C00.49% (t¼/C05.18)", "EðYtþτÞ"]
+    assert retrieval.repair_math_glyphs(pages) == ["independent 2×3 sorts; intercept −0.49% (t=−5.18)",
+                                                    "E(Yt+τ)"]
+
+
+def test_glyph_repair_leaves_normal_papers_alone():
+    pages = ["A 2×3 sort and a ¼ share, no glyph names here"]
+    assert retrieval.repair_math_glyphs(pages) == pages
+
+
+def test_cache_from_older_text_extraction_is_ignored(tmp_path):
+    import json
+    data = (FIX / "synthetic_paper.pdf").read_bytes()
+    doc = retrieval.ingest_pdf_bytes(data, "synthetic_paper.pdf", workdir=tmp_path)
+    assert retrieval.load_paper(doc.paper_id, tmp_path) is not None
+    meta_path = doc.folder / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta.pop("text_version")
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    assert retrieval.load_paper(doc.paper_id, tmp_path) is None   # re-read instead of serving old text
