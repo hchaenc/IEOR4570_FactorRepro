@@ -723,6 +723,7 @@ function renderSpec(missing=[]) {
   const cr = S.reading && S.reading.critic;
   if (cr) notes.append(el("li", {class:"info"}, el("b", {text:"Critic: "}),
     `verdict ${cr.verdict}; ${(cr.accepted_issues||[]).length} issue(s) accepted, ${(cr.rejected_issues||[]).length} rejected` +
+    ((cr.rule_issues||[]).length ? `; ${cr.rule_issues.length} automatic check(s) sent for revision (${[...new Set(cr.rule_issues.map(r => r.field))].join(", ")}: ${[...new Set(cr.rule_issues.map(r => r.problem))].join("; ")})` : "") +
     ((cr.confirmed_issues||[]).length ? `, ${cr.confirmed_issues.length} only confirmed the current value` : "") +
     ((cr.changes||[]).length ? `; changed ${cr.changes.map(c => c.field).join(", ")}` : "") +
     ((cr.kept_fields||[]).length ? `; kept after revision: ${cr.kept_fields.join(", ")} (the page text did not support a change)` : "") +
