@@ -26,6 +26,13 @@ FAMILY_TO_METHOD = {
     "investment": TargetMethod.INVESTMENT_CMA,
     "short_term_reversal": TargetMethod.SHORT_REVERSAL,
     "long_term_reversal": TargetMethod.LONG_REVERSAL,
+    "size": TargetMethod.SIZE_SMB,
+    "accruals": TargetMethod.ACCRUALS,
+    "net_issuance": TargetMethod.NET_ISSUANCE,
+    "low_beta": TargetMethod.LOW_BETA,
+    "low_volatility": TargetMethod.LOW_VOLATILITY,
+    "idiosyncratic_volatility": TargetMethod.IDIOSYNCRATIC_VOLATILITY,
+    "earnings_yield": TargetMethod.EARNINGS_YIELD,
 }
 
 # C field -> the B field(s) the user should fill in when C says it is missing

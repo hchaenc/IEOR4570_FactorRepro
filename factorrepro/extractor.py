@@ -51,7 +51,11 @@ RULES = """Rules:
 - Describe the factor the USER'S GOAL asks about. If the paper builds several factors, ignore the others.
   If the goal's factor is not in the paper, set factor_family "unknown" and explain in ambiguities.
 - formation_start_lag / formation_end_lag: a ranking window "from t-12 to t-2" is 12 and 2; "past 6 months,
-  no skip" is 6 and 1. Only for return-based sorts; otherwise unknown.
+  no skip" is 6 and 1; "prior (13-60) returns" is 60 and 13; "prior (1-1)" is 1 and 1. Only for return-based
+  sorts; otherwise unknown.
+- Papers often describe several factors in one sentence ("ST-Rev, LT-Rev and Mom ... on prior (1-1), (13-60)
+  and (2-12) returns, respectively"). Pair each factor with its own item in order, and keep only the one
+  the goal asks about. factor_family must be the family the goal names when the paper builds it.
 - If two passages disagree (e.g. main text vs appendix), report the one that defines the construction and
   list the conflict in ambiguities."""
 

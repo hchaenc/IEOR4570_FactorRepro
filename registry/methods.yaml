@@ -56,6 +56,19 @@ match_rules:
         - book-to-market
         - bm
         - b/m
+      earnings_to_price:
+        - earnings_to_price
+        - earnings_price
+        - e/p
+        - earnings yield
+      idiosyncratic_volatility:
+        - idiosyncratic_volatility
+        - residual_volatility
+        - residual variance
+      net_issuance:
+        - net_issuance
+        - net share issues
+        - share issuance
       prior_return:
         - prior_return
         - prior returns
@@ -69,6 +82,13 @@ required_fields_by_method:
   investment_cma: [frequency, sort_variable, n_groups, weighting]
   short_reversal: [frequency, sort_variable, n_groups, weighting]
   long_reversal: [frequency, sort_variable, n_groups, weighting, formation_window_months, skip_months]
+  size_smb: [frequency, sort_variable, n_groups, weighting]
+  accruals: [frequency, sort_variable, n_groups, weighting]
+  net_issuance: [frequency, sort_variable, n_groups, weighting]
+  low_beta: [frequency, sort_variable, n_groups, weighting]
+  low_volatility: [frequency, sort_variable, n_groups, weighting]
+  idiosyncratic_volatility: [frequency, sort_variable, n_groups, weighting]
+  earnings_yield: [frequency, sort_variable, n_groups, weighting]
   _default: [frequency]
 
 # Real data: which of A's presets (registry/constructions.yaml) can implement each method, in order of
@@ -82,6 +102,13 @@ presets_by_method:
   investment_cma: [cma_2x3]
   short_reversal: [st_rev_2x3]
   long_reversal: [lt_rev_2x3]
+  size_smb: [smb_2x3]
+  accruals: [ac_decile_vw, ac_decile_ew]
+  net_issuance: [ni_decile_vw, ni_decile_ew]
+  low_beta: [beta_decile_vw, beta_decile_ew]
+  low_volatility: [var_decile_vw, var_decile_ew]
+  idiosyncratic_volatility: [resvar_decile_vw, resvar_decile_ew]
+  earnings_yield: [ep_decile_vw, ep_decile_ew]
 
 # Column-pattern templates, used only when no A preset applies (the offline fixtures in evals/fixtures,
 # whose made-up column names do not exist in the real snapshot).

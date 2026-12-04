@@ -28,6 +28,13 @@ class TargetMethod(str, Enum):
     INVESTMENT_CMA = "investment_cma"
     SHORT_REVERSAL = "short_reversal"
     LONG_REVERSAL = "long_reversal"
+    SIZE_SMB = "size_smb"
+    ACCRUALS = "accruals"
+    NET_ISSUANCE = "net_issuance"
+    LOW_BETA = "low_beta"
+    LOW_VOLATILITY = "low_volatility"
+    IDIOSYNCRATIC_VOLATILITY = "idiosyncratic_volatility"
+    EARNINGS_YIELD = "earnings_yield"
     OTHER = "other"
 
 

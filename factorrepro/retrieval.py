@@ -326,20 +326,28 @@ def list_bundled_papers() -> list[Path]:
 
 # ---------------------------------------------------------------- seed retrieval for the extractor
 
+# keywords that name a factor family in the user's goal (lower-case substrings)
+GOAL_KEYWORDS: dict[str, list[str]] = {
+    "value": ["value", "hml", "book-to-market", "book to market"],
+    "momentum": ["momentum", "winner", "loser", "umd", "wml", "mom"],
+    "profitability": ["profitab", "rmw"],
+    "investment": ["investment", "cma", "asset growth"],
+    "size": ["size", "smb"],
+    "short_term_reversal": ["short-term reversal", "short term reversal", "st_rev", "st-rev"],
+    "long_term_reversal": ["long-term reversal", "long term reversal", "lt_rev", "lt-rev"],
+}
+
+
+def goal_families(goal: str) -> list[str]:
+    """Factor families the user's goal names (by keyword)."""
+    g = normalize(goal)
+    return [f for f, kws in GOAL_KEYWORDS.items() if any(k in g for k in kws)]
+
+
 def seed_queries(goal: str, family_hint: str | None = None) -> list[str]:
     """Initial queries: the user's own goal first, then family terms if the goal names a family."""
     qs = [goal]
-    g = normalize(goal)
-    families = [family_hint] if family_hint else [
-        f for f, kws in {
-            "value": ["value", "hml", "book-to-market", "book to market"],
-            "momentum": ["momentum", "winner", "loser", "umd", "wml", "mom"],
-            "profitability": ["profitab", "rmw"],
-            "investment": ["investment", "cma", "asset growth"],
-            "size": ["size", "smb"],
-            "short_term_reversal": ["short-term reversal", "short term reversal"],
-            "long_term_reversal": ["long-term reversal", "long term reversal"],
-        }.items() if any(k in g for k in kws)]
+    families = [family_hint] if family_hint else goal_families(goal)
     for f in families:
         qs.extend(FAMILY_QUERIES.get(f, []))
     qs.extend(GENERIC_QUERIES)

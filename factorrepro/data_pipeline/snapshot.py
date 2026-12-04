@@ -53,6 +53,11 @@ def build_snapshot(raw_dir: Path, out_root: Path, snapshot_date: str,
         if not zip_path.exists():
             raise FileNotFoundError(f"missing {zip_path}; download it first (download.py) or place it by hand")
         parsed = parse_french_csv(read_zip_csv(zip_path), src.section)
+        if src.columns:
+            missing = [c for c in src.columns if c not in parsed.table.columns]
+            if missing:
+                raise FrenchParseError(f"{src.zip_name}: columns {missing} not found; have {list(parsed.table.columns)}")
+            parsed.table = parsed.table[list(src.columns)]
         write_table(parsed, out_dir / f"{ds_id}.csv")
         t = parsed.table
         manifest["datasets"][ds_id] = {
