@@ -9,6 +9,7 @@ Environment:
   GOOGLE_CLOUD_PROJECT   Vertex AI project (Cloud Run: the service's project)
   GOOGLE_CLOUD_LOCATION  default "global" (newer Gemini models may not be in a regional endpoint)
   FACTORREPRO_LLM_TIMEOUT  seconds per call, default 90
+  FACTORREPRO_LLM_RETRIES  retries on rate limits (429) and other transient errors, default 3
 
 Tests pass a fake `LLM` object instead of calling a model.
 """
@@ -72,6 +73,8 @@ def parse_json_object(text: str) -> dict:
 class LiteLLMClient:
     model: str = field(default_factory=lambda: os.environ.get("FACTORREPRO_MODEL", "vertex_ai/gemini-3.5-flash"))
     timeout: float = field(default_factory=lambda: float(os.environ.get("FACTORREPRO_LLM_TIMEOUT", 90)))
+    # Vertex returns 429 RESOURCE_EXHAUSTED when shared capacity is busy; LiteLLM retries with backoff.
+    retries: int = field(default_factory=lambda: int(os.environ.get("FACTORREPRO_LLM_RETRIES", 3)))
     # Gemini 3+ ignores/rejects sampling params (LiteLLM raises UnsupportedParamsError), so none by default.
     temperature: float | None = field(default_factory=lambda: (
         float(os.environ["FACTORREPRO_TEMPERATURE"]) if os.environ.get("FACTORREPRO_TEMPERATURE") else None))
@@ -100,6 +103,7 @@ class LiteLLMClient:
                 messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
                 response_format={"type": "json_object"},
                 timeout=self.timeout,
+                num_retries=self.retries,
                 drop_params=True,  # drop any parameter the model does not support instead of failing
                 **kwargs,
             )
