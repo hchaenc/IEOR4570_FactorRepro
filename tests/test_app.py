@@ -72,3 +72,11 @@ def test_extract_then_approval_round_trip(client, monkeypatch):
 def test_chat_without_paper_asks_for_one(client):
     r = client.post("/chat", json={"message": "momentum"}).json()
     assert r["status"] == "needs_information"
+
+
+def test_upload_suggests_the_papers_factors(client):
+    meta = _upload(client).json()
+    fams = [f["family"] for f in meta["factors"]]
+    assert fams[0] == "momentum" and "value" in fams  # "Momentum and Value in Synthetic Returns"
+    top = meta["factors"][0]
+    assert top["supported"] and top["goal"] and top["pages"]

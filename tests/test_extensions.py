@@ -238,3 +238,27 @@ def test_real_error_cases_are_caught(preset):
         c = R.compare_to_preset_reference(case.result, preset)
         assert not c.passed, case.name
         assert any(d.startswith(case.expected) for d in c.diagnoses), (case.name, c.diagnoses)
+
+
+# ---------------------------------------------------------------- UI extras: overlay + "does it still work?"
+
+def test_payload_carries_official_value_each_month():
+    r = C.compute_long_short(C.spec_from_preset("hml_2x3", start="2000-01", end="2000-12"))
+    p = metrics.export_payload(r, R.compare_to_preset_reference(r))
+    assert all(abs(row["return"] - row["reference"]) <= 0.02 for row in p["series"])
+
+
+def test_analysis_splits_at_paper_sample_and_drops_the_factor_itself():
+    from factorrepro.engine import analysis
+    out = analysis.analyze_execution({"preset_id": "mom_2x3"}, "1965-01", "1989-12")
+    assert [p["name"] for p in out["periods"]] == ["before the paper's sample", "the paper's sample",
+                                                  "after the paper's sample"]
+    assert out["periods"][1]["start"] == "1965-01" and out["periods"][2]["start"] == "1990-01"
+    ff = {g["model"]: g for g in out["regressions"]}["ff5_mom"]
+    assert ff["excluded"] == ["Mom"] and "Mom" not in ff["betas"]
+
+
+def test_analysis_without_paper_dates_still_regresses():
+    from factorrepro.engine import analysis
+    out = analysis.analyze_execution({"preset_id": "hml_2x3"})
+    assert out["periods"] == [] and {g["model"] for g in out["regressions"]} == {"capm", "ff5_mom"}

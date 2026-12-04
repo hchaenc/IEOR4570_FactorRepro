@@ -89,15 +89,31 @@ def export_payload(result: LongShortResult, comparison: ReferenceComparison | No
     verdict, and the series for tables/charts (monthly return + compounded wealth)."""
     summary = summarize(result.series)
     wealth = wealth_index(result.series.dropna())
+    ref = _reference_values(comparison)
+    series = [{"month": str(m), "return": float(r), "wealth": float(w)}
+              for (m, r), w in zip(result.series.dropna().items(), wealth)]
+    if ref is not None:  # the official value next to ours, month by month (for the overlay chart)
+        for row, m in zip(series, result.series.dropna().index):
+            v = ref.get(m)
+            row["reference"] = None if v is None or pd.isna(v) else float(v)
     return {
         "construction": {k: v for k, v in result.to_dict().items() if k != "series"},
         "metrics": summary.to_dict(),
         "reference": comparison.to_dict() if comparison else None,
         "validated": bool(comparison and comparison.passed),
         "units": result.units,
-        "series": [{"month": str(m), "return": float(r), "wealth": float(w)}
-                   for (m, r), w in zip(result.series.dropna().items(), wealth)],
+        "series": series,
     }
+
+
+def _reference_values(comparison: ReferenceComparison | None) -> pd.Series | None:
+    if comparison is None or not comparison.n_overlap:
+        return None
+    from factorrepro.engine import loader
+    try:
+        return loader.load_dataset(comparison.reference_dataset)[comparison.reference_column]
+    except Exception:  # noqa: BLE001 - the chart overlay is optional; the comparison itself already ran
+        return None
 
 
 def export_csv(result: LongShortResult, path) -> None:

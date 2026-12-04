@@ -12,6 +12,7 @@
   --ok: #1f7a3d; --ok-soft: #e4f3e8; --info: #2457a6; --info-soft: #e6eefa;
   --warn: #9a5b00; --warn-soft: #fbf0dc; --bad: #b3261e; --bad-soft: #fbe6e4; --mute-soft: #eceef1;
   --mark: #fff2a8; --shadow: 0 1px 2px rgba(16,24,32,.05), 0 2px 8px rgba(16,24,32,.04);
+  --ref: #c2410c;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -20,10 +21,11 @@
     --line: #2a3036; --line-2: #22272c; --accent: #4fb8b1; --accent-ink: #062523; --accent-soft: #173431;
     --ok: #6fcf8f; --ok-soft: #173322; --info: #8ab4f8; --info-soft: #1a2a42;
     --warn: #f0b860; --warn-soft: #3a2c12; --bad: #f28b82; --bad-soft: #3d1d1b; --mute-soft: #262b31;
-    --mark: #5a4b00; --shadow: none;
+    --mark: #5a4b00; --shadow: none; --ref: #fb923c;
   }
 }
 :root[data-theme="dark"] {
+  --ref: #fb923c;
   --bg: #111417; --panel: #181c20; --ink: #e8ebee; --ink-2: #b3bac2; --ink-3: #848d97;
   --line: #2a3036; --line-2: #22272c; --accent: #4fb8b1; --accent-ink: #062523; --accent-soft: #173431;
   --ok: #6fcf8f; --ok-soft: #173322; --info: #8ab4f8; --info-soft: #1a2a42;
@@ -64,6 +66,13 @@ textarea { resize: vertical; min-height: 64px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: var(--ink-2); }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
+.detected { display: none; margin-bottom: 8px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 12.5px; color: var(--ink-2); }
+.detected.on { display: block; }
+.detected .chips { margin-top: 6px; }
+.chip.det { background: var(--panel); border-color: var(--accent); color: var(--ink); }
+.chip.det.sel { background: var(--accent); color: var(--accent-ink); }
+.chip.det small { color: inherit; opacity: .7; margin-left: 4px; }
+.chip.det:disabled { border-color: var(--line); color: var(--ink-3); cursor: not-allowed; background: transparent; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
 .btn { border: 1px solid transparent; border-radius: 8px; height: 38px; padding: 0 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
@@ -205,6 +214,67 @@ pre.report { white-space: pre-wrap; word-break: break-word; font-family: var(--m
 .drawer .db { overflow: auto; padding: 16px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 .drawer .quote { font-size: 12.5px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 10px; margin: 0 16px 0; }
 mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+/* summary bar + stepper */
+.summary { padding: 14px 16px; display: none; flex-direction: column; gap: 12px; }
+.summary.on { display: flex; }
+.stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.st { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line-2); min-width: 0; text-decoration: none; color: inherit; }
+.st .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; background: var(--mute-soft); color: var(--ink-3); }
+.st .tx { min-width: 0; }
+.st .tx b { display: block; font-size: 12.5px; font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st .tx span { display: block; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st.done .dot { background: var(--ok); color: #fff; } .st.done { border-color: var(--ok-soft); }
+.st.warn .dot { background: var(--warn); color: #fff; } .st.warn { border-color: var(--warn-soft); background: var(--warn-soft); }
+.st.fail .dot { background: var(--bad); color: #fff; } .st.fail { background: var(--bad-soft); }
+.st.active .dot { background: transparent; border: 2px solid var(--accent); border-right-color: transparent; animation: sp .8s linear infinite; color: transparent; }
+.st.active { border-color: var(--accent); }
+.headline { display: flex; gap: 14px; align-items: center; }
+.headline .L { font-size: 30px; font-weight: 750; line-height: 1; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.headline .h1 { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+.headline .h2 { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+@media (max-width: 640px) { .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); } .headline .L { width: 44px; height: 44px; font-size: 24px; } }
+
+/* grouped paper-vs-data table */
+tr.grp td { background: var(--bg); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 650; padding: 6px 10px; }
+tr.differs td { background: var(--warn-soft); }
+tr.blocks td { background: var(--bad-soft); }
+.dv { font-size: 12.5px; }
+.dv .ok { color: var(--ok); font-weight: 600; white-space: nowrap; }
+table.req td.dcell { min-width: 96px; }
+.dv .dval { display: block; color: var(--ink); }
+@media (max-width: 640px) {
+  table.stack tr.grp { display: block; padding: 0; } table.stack tr.grp td { display: block; padding: 6px 10px; }
+  table.stack tr.differs { background: var(--warn-soft); } table.stack tr.blocks { background: var(--bad-soft); }
+  table.req td.dcell { grid-column: 1 / -1; }
+}
+
+/* chart legend + error strip */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin: 2px 0 4px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--accent); vertical-align: middle; margin-right: 6px; }
+.legend i.ref { border-top: 2px dashed var(--ref); }
+#chart .refl { fill: none; stroke: var(--ref); stroke-width: 1.5; stroke-dasharray: 5 4; }
+#errs { width: 100%; height: 86px; display: block; margin-top: 6px; }
+#errs .band { fill: var(--ok); opacity: .10; }
+#errs .bar { fill: var(--ink-2); }
+#errs .bar.out { fill: var(--bad); }
+#errs .axis { fill: var(--ink-3); font-size: 11px; }
+#errs .zero { stroke: var(--line); }
+
+/* does it still work? */
+.still { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.still h4 { margin: 0 0 2px; font-size: 14px; }
+.still .sub { font-size: 12.5px; color: var(--ink-3); margin-bottom: 10px; }
+.still .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 760px) { .still .cols { grid-template-columns: 1fr; } }
+.pbar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 92px; gap: 8px; align-items: center; font-size: 12.5px; margin: 6px 0; }
+.pbar .nm { color: var(--ink-2); } .pbar .nm small { display: block; color: var(--ink-3); font-size: 11px; }
+.pbar .track { height: 16px; background: var(--line-2); border-radius: 4px; position: relative; overflow: hidden; }
+.pbar .fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ink-3); border-radius: 4px; }
+.pbar .fill.paper { background: var(--accent); }
+.pbar .vv { text-align: right; font-variant-numeric: tabular-nums; } .pbar .vv small { display: block; color: var(--ink-3); font-size: 11px; }
+@media (max-width: 640px) { .pbar { grid-template-columns: 104px minmax(0, 1fr) 76px; } }
+.still table td, .still table th { padding: 6px 8px; }
+.still .take { margin-top: 10px; font-size: 13px; color: var(--ink); background: var(--bg); border-radius: 8px; padding: 8px 10px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
@@ -239,8 +309,10 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
     <h2>Goal</h2>
     <div>
       <label class="lbl" for="goal">What should be rebuilt?</label>
-      <textarea id="goal" placeholder="e.g. Rebuild the HML value factor"></textarea>
-      <div class="chips">
+      <div class="detected" id="detected"></div>
+      <textarea id="goal" placeholder="Load a paper and the factors it builds are suggested here"></textarea>
+      <div class="hint" style="margin-top:6px">Or pick one yourself:</div>
+      <div class="chips" style="margin-top:4px">
         <button class="chip" data-goal="Rebuild the HML value factor">HML value factor</button>
         <button class="chip" data-goal="Rebuild the momentum strategy">Momentum strategy</button>
         <button class="chip" data-goal="Rebuild the profitability factor RMW">Profitability (RMW)</button>
@@ -271,13 +343,18 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
       </div>
     </div>
 
+    <div class="panel summary" id="summary" aria-live="polite">
+      <div class="stepper" id="stepper"></div>
+      <div class="headline" id="headline"></div>
+    </div>
+
     <div class="panel step idle" id="s1">
-      <div class="head"><div class="num">1</div><div class="grow"><h3>Paper requirements</h3><div class="who">Extractor + Critic · what the paper says, with page evidence</div></div><span id="s1badge"></span></div>
+      <div class="head"><div class="num">1</div><div class="grow"><h3>Paper vs. data</h3><div class="who">Extractor + Critic read the paper (with page evidence) · Compiler checks each field against the data</div></div><span id="s1badge"></span></div>
       <div class="body" id="s1body">Load a paper and press “Read paper”.</div>
     </div>
 
     <div class="panel step idle" id="s2">
-      <div class="head"><div class="num">2</div><div class="grow"><h3>Data match</h3><div class="who">Compiler · paper vs. available data</div></div><span id="s2badge"></span></div>
+      <div class="head"><div class="num">2</div><div class="grow"><h3>Plan</h3><div class="who">Compiler · which dataset and legs will be used</div></div><span id="s2badge"></span></div>
       <div class="body" id="s2body">Waiting for the requirements table.</div>
     </div>
 
@@ -316,10 +393,20 @@ const C_FIELD_LABEL = {sort_variable:"Sort variable", n_groups:"Number of portfo
   weighting:"Weighting", formation_window_months:"Ranking window (months)", skip_months:"Months skipped",
   holding_months:"Holding period (months)", rebalance_frequency:"Rebalancing", frequency:"Frequency",
   sample_window:"Sample window", market_universe:"Market"};
+const GROUPS = [["The factor", ["factor_family","direction","long_leg","short_leg"]],
+  ["Universe and sample", ["market","frequency","sample_start","sample_end"]],
+  ["How stocks are sorted", ["sort_variables","sort_shape","breakpoints","formation_start_lag","formation_end_lag"]],
+  ["How portfolios are built", ["holding_period_months","rebalancing","weighting"]]];
+// the compiler's field names -> the requirement rows they come from (see factorrepro/bridge.py)
+const C_TO_B = {frequency:["frequency"], sort_variable:["sort_variables"], n_groups:["sort_shape"], breakpoints:["breakpoints"],
+  weighting:["weighting"], formation_window_months:["formation_start_lag"], skip_months:["formation_end_lag"],
+  rebalance_frequency:["rebalancing"], market_universe:["market"], sample_window:["sample_start","sample_end"],
+  holding_months:["holding_period_months"]};
+const CHECKED = new Set(Object.values(C_TO_B).flat());
 const LABEL_TEXT = {A:"Rebuilt and matches the official series", B:"Rebuilt; no official series to compare with",
   C:"Approximate: ran a substitute you approved", D:"Not run; see what is missing"};
 
-const S = { paper:null, spec:null, reading:null, plan:null, run:null, edited:new Set(), page:null };
+const S = { paper:null, spec:null, reading:null, plan:null, run:null, edited:new Set(), page:null, phase:null };
 const $ = id => document.getElementById(id);
 const el = (tag, attrs={}, ...kids) => {
   const n = document.createElement(tag);
@@ -371,7 +458,7 @@ function busy(text) {
   busyTimer = setInterval(() => { $("busyText").textContent = `${text} ${Math.round((Date.now()-t0)/1000)}s`; }, 1000);
   setButtons(true);
 }
-function fail(e) { busy(null); const x = $("err"); x.textContent = e.message || String(e); x.classList.add("on"); }
+function fail(e) { S.phase = null; renderSummary(); busy(null); const x = $("err"); x.textContent = e.message || String(e); x.classList.add("on"); }
 function setButtons(lock=false) {
   $("readBtn").disabled = lock || !S.paper || $("goal").value.trim().length < 3;
   document.querySelectorAll("[data-lock]").forEach(b => b.disabled = lock);
@@ -388,7 +475,8 @@ async function loadPapers() {
   } catch (e) { fail(e); }
 }
 function setPaper(meta) {
-  S.paper = meta; resetFrom(1);
+  S.paper = meta; resetFrom(1); $("summary").classList.remove("on");
+  showDetected(meta.factors || []);
   const m = $("paperMeta"); m.innerHTML = "";
   m.append(el("b", {text: meta.title || meta.source_name}), el("br"),
     `${meta.source_name} · ${meta.n_pages} pages` + (meta.appendix_start ? ` · appendix from p${meta.appendix_start}` : ""));
@@ -397,8 +485,7 @@ function setPaper(meta) {
 $("bundled").onchange = async e => {
   if (!e.target.value) return;
   busy("Loading paper…");
-  try { setPaper(await api("/api/papers/bundled", {name: e.target.value})); busy(null);
-        if (!$("goal").value.trim()) guessGoal(e.target.value); }
+  try { setPaper(await api("/api/papers/bundled", {name: e.target.value})); busy(null); }
   catch (er) { fail(er); }
 };
 $("upload").onchange = async e => {
@@ -408,14 +495,31 @@ $("upload").onchange = async e => {
   try { setPaper(await api("/api/papers", fd, true)); $("bundled").value = ""; busy(null); } catch (er) { fail(er); }
   e.target.value = "";
 };
-function guessGoal(name) {
-  const n = name.toLowerCase();
-  if (n.includes("ff") || n.includes("fama")) $("goal").value = "Rebuild the HML value factor";
-  else if (n.includes("jt") || n.includes("jegadeesh") || n.includes("mom")) $("goal").value = "Rebuild the momentum strategy";
+// goals we filled in ourselves (chips, detection); anything else in the box was typed by the user and is kept
+const PRESET_GOALS = new Set([...document.querySelectorAll(".chip")].map(c => c.dataset.goal));
+function showDetected(factors) {
+  const box = $("detected"); box.innerHTML = "";
+  const cur = $("goal").value.trim(), auto = !cur || PRESET_GOALS.has(cur);
+  factors.forEach(f => PRESET_GOALS.add(f.goal));
+  if (!factors.length) {
+    box.classList.add("on"); box.append("No factor recognised automatically in this paper. Describe what to rebuild below.");
+    if (auto) $("goal").value = "";
+    setButtons(); return;
+  }
+  const best = factors.find(f => f.supported);
+  box.classList.add("on");
+  box.append(el("b", {text: factors.length > 1 ? "This paper builds several factors. Pick one:" : "Detected in this paper:"}));
+  const chips = el("div", {class:"chips"});
+  factors.forEach(f => chips.append(el("button", {class:"chip det" + (auto && f === best ? " sel" : ""), disabled: !f.supported,
+    title: f.supported ? `Mentioned ${f.score} times, mostly on pages ${f.pages.join(", ")}` : "No dataset for this factor in the frozen snapshot",
+    onclick: ev => { $("goal").value = f.goal; chips.querySelectorAll(".chip").forEach(c => c.classList.remove("sel")); ev.currentTarget.classList.add("sel"); setButtons(); }},
+    f.label, el("small", {text: f.supported ? "p" + f.pages.join(", p") : "no data"}))));
+  box.append(chips);
+  if (auto) $("goal").value = best ? best.goal : "";
   setButtons();
 }
 document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("goal").value = c.dataset.goal; setButtons(); });
-$("goal").oninput = () => setButtons();
+$("goal").oninput = () => { document.querySelectorAll(".chip.det").forEach(c => c.classList.remove("sel")); setButtons(); };
 
 function resetFrom(step) {
   if (step <= 1) { S.spec = null; S.reading = null; S.edited = new Set(); idle("s1", "Load a paper and press “Read paper”."); }
@@ -427,13 +531,76 @@ function idle(id, text) { const s = $(id); s.classList.add("idle"); s.classList.
 function open(id) { $("hero").style.display = "none"; const s = $(id); s.classList.remove("idle"); s.classList.add("done"); const b = $(id+"body"); b.innerHTML = ""; return b; }
 const window_ = () => ({ start: $("start").value.trim() || null, end: $("end").value.trim() || null });
 
+/* ---------- summary bar ---------- */
+function renderSummary() {
+  const box = $("summary");
+  if (!S.phase && !S.spec) { box.classList.remove("on"); return; }
+  box.classList.add("on"); $("hero").style.display = "none";
+  const p = S.plan, r = S.run, pay = r && r.payload, ref = pay && pay.reference;
+  const found = S.spec ? FIELDS.filter(f => S.spec[f].status !== "unknown").length : 0;
+  const st = [];
+  // 1 read
+  st.push(S.phase === "read" ? ["active", "Read the paper", "extractor" + ($("critic").checked ? " + critic" : "") + "…"]
+    : !S.spec ? ["", "Read the paper", "waiting"]
+    : found === 0 ? ["warn", "Read the paper", "0 of 16 fields found"] : ["done", "Read the paper", `${found} of 16 fields, with pages`]);
+  // 2 match
+  const nd = p ? (p.differences || []).length : 0;
+  st.push(S.phase === "plan" ? ["active", "Match to data", "checking datasets…"]
+    : !p ? ["", "Match to data", "waiting"]
+    : p.status === "exact" ? ["done", "Match to data", `exact · ${p.execution && p.execution.preset_id || "custom"}`]
+    : p.status === "approximate" ? ["warn", "Match to data", `${nd} difference${nd === 1 ? "" : "s"}` + (pay ? ", approved" : " to approve")]
+    : p.status === "needs_information" ? ["warn", "Match to data", "missing: " + (p.missing || []).map(m => FIELD_LABEL[m] || m).join(", ")]
+    : ["fail", "Match to data", "not possible with this data"]);
+  // 3 rebuild
+  st.push(S.phase === "run" ? ["active", "Rebuild", "computing…"]
+    : pay ? ["done", "Rebuild", `${pay.metrics.n_months} months of returns`]
+    : r && r.status === "cancelled" ? ["fail", "Rebuild", "cancelled"]
+    : r && r.status === "failed" ? ["fail", "Rebuild", "failed"]
+    : p && p.status === "approximate" ? ["", "Rebuild", "waits for your approval"] : ["", "Rebuild", "waiting"]);
+  // 4 check
+  st.push(S.phase === "run" ? ["active", "Check vs official", "comparing…"]
+    : !pay ? ["", "Check vs official", "waiting"]
+    : ref && ref.n_overlap ? [ref.passed ? "done" : "fail", "Check vs official", `${ref.passed ? "pass" : "fail"} · max error ${(ref.max_abs_error*100).toFixed(1)} bp`]
+    : ["warn", "Check vs official", "no official series"]);
+  const anchors = ["#s1", "#s1", "#s3", "#s3"];
+  $("stepper").replaceChildren(...st.map(([c, t, sub], i) => el("a", {class:"st " + c, href: anchors[i]},
+    el("div", {class:"dot", text: c === "done" ? "✓" : c === "fail" ? "✕" : c === "warn" ? "!" : String(i + 1)}),
+    el("div", {class:"tx"}, el("b", {text:t}), el("span", {text:sub, title:sub})))));
+  // headline
+  const h = $("headline"); h.innerHTML = "";
+  let L = "…", lc = "lab-D", h1 = "", h2 = "";
+  if (S.phase) { h1 = {read:"Reading the paper", plan:"Matching the paper to the data", run:"Rebuilding the factor"}[S.phase] + "…";
+    h2 = `Goal: ${S.goalUsed || $("goal").value.trim()}`; }
+  else if (pay) {
+    const m = pay.metrics; L = r.label || "D"; lc = "lab-" + L;
+    h1 = `${pay.construction.construction_id || "Long-short"}: ${LABEL_TEXT[L] || ""}`;
+    h2 = `Mean ${pct(m.mean_monthly, 2)} per month (t = ${num(m.t_stat)}), ${m.start} to ${m.end}.`;
+    if (ref && ref.n_overlap) h2 += ref.passed ? ` Matches the official ${ref.reference_column} series within ${(ref.max_abs_error*100).toFixed(1)} bp every month.`
+                                              : ` Differs from the official ${ref.reference_column} series by up to ${(ref.max_abs_error*100).toFixed(1)} bp.`;
+    const after = pay.analysis && (pay.analysis.periods || []).find(q => q.name.startsWith("after"));
+    if (after) h2 += ` After the paper's sample: ${pct(after.mean_monthly, 2)} per month (t = ${num(after.t_stat)}).`;
+  } else if (r && r.status === "cancelled") { L = "D"; h1 = "Cancelled"; h2 = "The approximate plan was not run."; }
+  else if (r && r.status === "failed") { L = "✕"; lc = "lab-X"; h1 = "Computation failed"; h2 = r.error || ""; }
+  else if (p && p.status === "approximate") { L = "?"; lc = "lab-C"; h1 = "Waiting for your approval";
+    h2 = `The closest data (${p.execution && p.execution.preset_id}) differs from the paper in ${nd} field${nd === 1 ? "" : "s"}: ` +
+      (p.differences || []).map(d => C_FIELD_LABEL[d.field] || d.field).join(", ") + ". Review them in the table, then approve or cancel in the plan."; }
+  else if (p && p.status === "needs_information") { L = "D"; h1 = "Needs information";
+    h2 = "The paper does not state: " + (p.missing || []).map(m => FIELD_LABEL[m] || m).join(", ") + ". Fill it in (edit) and the match runs again."; }
+  else if (p && p.status === "unsupported") { L = "D"; lc = "lab-X"; h1 = "Not possible with this data"; h2 = p.explanation || ""; }
+  else if (S.spec && found === 0) { L = "!"; lc = "lab-C"; h1 = "The paper does not contain what the goal asks for";
+    h2 = `Goal: ${S.goalUsed}. Check the goal matches this paper.`; }
+  h.append(el("div", {class:"L " + lc, text:L}), el("div", {}, el("div", {class:"h1", text:h1}), el("div", {class:"h2", text:h2})));
+}
+
 /* ---------- step 1: read ---------- */
 $("readBtn").onclick = async () => {
   resetFrom(1);
+  S.phase = "read"; S.goalUsed = $("goal").value.trim(); renderSummary();
+  if (innerWidth < 900) $("summary").scrollIntoView({behavior:"smooth", block:"start"});
   busy("Reading the paper (extractor" + ($("critic").checked ? " + critic" : "") + ")…");
   try {
     const r = await api("/api/extract", {paper_id: S.paper.paper_id, goal: $("goal").value.trim(), use_critic: $("critic").checked});
-    S.reading = r; S.spec = r.spec; busy(null);
+    S.reading = r; S.spec = r.spec; S.phase = null; busy(null); renderSummary();
     renderSpec(); renderTrace();
     await doPlan();
   } catch (e) { fail(e); }
@@ -446,27 +613,42 @@ function renderSpec(missing=[]) {
   $("s1badge").innerHTML = "";
   $("s1badge").append(el("span", {class: "badge b-mute", text: `${FIELDS.length - unknown} of ${FIELDS.length} fields found`}));
   if (spec.target_description) body.append(el("p", {style:"margin:0 0 12px;color:var(--ink-2)"}, el("b", {text:"Target: "}), spec.target_description));
+  const byRow = diffsByRow();
   const tb = el("tbody");
-  for (const f of FIELDS) {
-    const sf = spec[f];
-    const st = S.edited.has(f) ? el("span", {class:"badge b-info", text:"you"}) :
-      sf.status === "stated" ? el("span", {class:"badge b-ok", text:"stated"}) :
-      sf.status === "inferred" ? el("span", {class:"badge b-warn", text:"inferred"}) : el("span", {class:"badge b-mute", text:"unknown"});
-    const ev = el("div", {class:"ev"});
-    (sf.evidence || []).forEach(e => ev.append(el("button", {class: "pg" + (e.verified === false ? " bad" : ""),
-      title: (e.verified === false ? "Quote NOT found on this page. " : "") + e.quote, text: "p" + e.page + (e.verified === false ? " ⚠" : ""),
-      onclick: () => showPage(e.page, e.quote)})));
-    const valCell = el("td");
-    const vwrap = el("div", {class:"val"},
-      el("span", {class: "v" + (sf.value === null ? " unknown" : ""), text: sf.value === null ? "not stated" : fmtVal(sf.value)}),
-      el("button", {class:"edit", title:"Correct or fill in this value", text:"edit", "data-lock":true, onclick: () => editField(f, vwrap)}));
-    valCell.append(vwrap);
-    if (sf.raw && sf.raw !== fmtVal(sf.value)) valCell.append(el("div", {class:"muted", text:`paper wording: ${sf.raw}`}));
-    tb.append(el("tr", {class: missing.includes(f) ? "missing" : null, id: "row-" + f},
-      el("td", {class:"fname", title:f, text: FIELD_LABEL[f] || f}), valCell, el("td", {}, st), el("td", {}, ev)));
+  for (const [gname, gfields] of GROUPS) {
+    tb.append(el("tr", {class:"grp"}, el("td", {colspan:5, text:gname})));
+    for (const f of gfields) {
+      const sf = spec[f];
+      const st = S.edited.has(f) ? el("span", {class:"badge b-info", text:"you"}) :
+        sf.status === "stated" ? el("span", {class:"badge b-ok", text:"stated"}) :
+        sf.status === "inferred" ? el("span", {class:"badge b-warn", text:"inferred"}) : el("span", {class:"badge b-mute", text:"unknown"});
+      const ev = el("div", {class:"ev"});
+      (sf.evidence || []).forEach(e => ev.append(el("button", {class: "pg" + (e.verified === false ? " bad" : ""),
+        title: (e.verified === false ? "Quote NOT found on this page. " : "") + e.quote, text: "p" + e.page + (e.verified === false ? " ⚠" : ""),
+        onclick: () => showPage(e.page, e.quote)})));
+      const valCell = el("td");
+      const vwrap = el("div", {class:"val"},
+        el("span", {class: "v" + (sf.value === null ? " unknown" : ""), text: sf.value === null ? "not stated" : fmtVal(sf.value)}),
+        el("button", {class:"edit", title:"Correct or fill in this value", text:"edit", "data-lock":true, onclick: () => editField(f, vwrap)}));
+      valCell.append(vwrap);
+      if (sf.raw && sf.raw !== fmtVal(sf.value)) valCell.append(el("div", {class:"muted", text:`paper wording: ${sf.raw}`}));
+      const ds = byRow[f] || [];
+      const blocks = ds.some(d => d.severity === "blocking");
+      const cls = missing.includes(f) ? "missing" : blocks ? "blocks" : ds.length ? "differs" : null;
+      tb.append(el("tr", {class: cls, id: "row-" + f},
+        el("td", {class:"fname", title:f, text: FIELD_LABEL[f] || f}), valCell, el("td", {}, st), el("td", {}, ev),
+        el("td", {class:"dcell"}, dataCell(f, ds, missing))));
+    }
   }
-  body.append(el("div", {class:"tbl-wrap"}, el("table", {class:"stack"},
-    el("thead", {}, el("tr", {}, el("th", {text:"Field"}), el("th", {text:"Value"}), el("th", {text:"Status"}), el("th", {text:"Evidence"}))), tb)));
+  const table = el("div", {class:"tbl-wrap"}, el("table", {class:"stack req"},
+    el("thead", {}, el("tr", {}, el("th", {text:"Field"}), el("th", {text:"Paper says"}), el("th", {text:"Status"}),
+      el("th", {text:"Evidence"}), el("th", {text:"Data"}))), tb));
+  if (unknown === FIELDS.length && !S.edited.size) {
+    body.append(el("div", {class:"verdict v-warn"}, el("div", {},
+      el("div", {class:"big", text:"The paper does not seem to contain what the goal asks for"}),
+      el("p", {text:`Goal: “${S.goalUsed || $("goal").value.trim()}”. The extractor found none of the 16 fields, so nothing is guessed. Check the goal matches this paper (a chip or your own words), then press “Read paper” again.`}))));
+    body.append(el("details", {class:"rep"}, el("summary", {text:"Show the empty requirements table (you can also fill fields by hand)"}), table));
+  } else body.append(table);
   const notes = el("ul", {class:"notes"});
   (spec.ambiguities || []).forEach(a => notes.append(el("li", {class:"warn"}, el("b", {text:"Ambiguity: "}), a)));
   const cr = S.reading && S.reading.critic;
@@ -476,6 +658,28 @@ function renderSpec(missing=[]) {
     ((cr.reverted_fields||[]).length ? `; reverted ${cr.reverted_fields.join(", ")}` : "")));
   if (S.edited.size) notes.append(el("li", {class:"info"}, `Edited by you: ${[...S.edited].join(", ")}. These carry no page evidence.`));
   if (notes.children.length) body.append(notes);
+}
+
+function diffsByRow() {
+  const out = {};
+  for (const d of (S.plan && S.plan.differences) || []) for (const f of (C_TO_B[d.field] || [])) (out[f] = out[f] || []).push(d);
+  return out;
+}
+function dataCell(f, ds, missing) {
+  const box = el("div", {class:"dv"});
+  if (!S.plan) { box.append(el("span", {class:"muted", text: S.phase === "plan" ? "checking…" : "—"})); return box; }
+  if (missing.includes(f)) { box.append(el("span", {class:"badge b-bad", text:"needed"})); return box; }
+  if (ds.length) {
+    ds.forEach(d => {
+      const sev = d.severity === "blocking" ? ["b-bad","blocks"] : d.severity === "approximation" ? ["b-warn","differs"] : ["b-mute","unverified"];
+      box.append(el("span", {class:"badge " + sev[0], text: sev[1]}), el("span", {class:"dval", text: "data: " + (fmtVal(d.data) || "—")}));
+      if (d.detail) box.append(el("div", {class:"muted", text: d.detail}));
+    });
+    return box;
+  }
+  if (CHECKED.has(f) && ["exact","approximate"].includes(S.plan.status)) box.append(el("span", {class:"ok", text:"✓ matches"}));
+  else box.append(el("span", {class:"muted", text:"—"}));
+  return box;
 }
 
 function editField(f, wrap) {
@@ -500,10 +704,11 @@ function editField(f, wrap) {
 /* ---------- step 2: plan ---------- */
 async function doPlan() {
   resetFrom(2);
+  S.phase = "plan"; renderSummary();
   busy("Matching against the data…");
   try {
     S.plan = await api("/api/plan", {paper_id: S.paper.paper_id, spec: S.spec, ...window_()});
-    busy(null); renderPlan(); renderSpec(S.plan.missing || []);
+    S.phase = null; busy(null); renderPlan(); renderSpec(S.plan.missing || []); renderSummary();
     if (S.plan.status === "exact") await doRun(null);
     else renderTrace();
   } catch (e) { fail(e); }
@@ -521,7 +726,9 @@ function renderPlan() {
     el("p", {text: p.explanation || sub}), p.explanation ? el("p", {text: sub}) : null)));
   if ((p.missing || []).length) body.append(el("p", {class:"muted"}, "Missing: ",
     ...p.missing.map((m,i) => [i ? ", " : "", el("a", {href:"#row-"+m, text: FIELD_LABEL[m] || m})])));
-  const diffs = p.differences || [];
+  const diffs = (p.differences || []).filter(d => !C_TO_B[d.field]);
+  if ((p.differences || []).length > diffs.length)
+    body.append(el("p", {class:"muted", style:"margin:0 0 8px"}, `${(p.differences || []).length - diffs.length} difference(s) are marked in the table above (Data column).`));
   if (diffs.length) {
     const tb = el("tbody");
     diffs.forEach(d => {
@@ -556,11 +763,12 @@ function renderPlan() {
 /* ---------- step 3: run ---------- */
 async function doRun(approval) {
   resetFrom(3);
+  S.phase = approval === "cancel" ? null : "run"; renderSummary();
   busy(approval === "cancel" ? "Cancelling…" : "Computing and checking against the reference…");
   try {
     S.run = await api("/api/run", {paper_id: S.paper.paper_id, goal: $("goal").value.trim(), spec: S.spec,
       approval, use_critic: $("critic").checked, ...window_()});
-    busy(null); renderRun(); renderTrace();
+    S.phase = null; busy(null); renderRun(); renderTrace(); renderSummary();
     const row = $("approveRow");
     if (row && approval) row.replaceChildren(el("span", {class:"badge " + (approval === "cancel" ? "b-mute" : "b-warn"),
       text: approval === "cancel" ? "Cancelled" : "Approved · ran as approximation"}));
@@ -592,8 +800,12 @@ function renderRun() {
   const c = pay.construction;
   body.append(el("div", {class:"chart-box"},
     el("div", {class:"ct"}, "Growth of $1 (log scale)", el("span", {text: `${c.construction_id || "long-short"} · ${c.dataset_id} · snapshot ${c.snapshot}`})),
-    el("div", {id:"chartHost"}), el("div", {class:"tip", id:"tip"})));
-  drawChart(pay.series);
+    hasRef(pay.series) ? el("div", {class:"legend"}, el("span", {}, el("i"), "Rebuilt by FactorRepro"),
+      el("span", {}, el("i", {class:"ref"}), `Official ${pay.reference.reference_column} (Ken French)`)) : null,
+    el("div", {id:"chartHost"}), el("div", {class:"tip", id:"tip"}),
+    hasRef(pay.series) ? el("div", {}, el("div", {class:"ct", style:"margin-top:8px"}, "Monthly difference: rebuilt − official",
+      el("span", {text:`bps · green band = ±${(pay.reference.tolerance*100).toFixed(0)} bp tolerance`})), el("div", {id:"errHost"})) : null));
+  drawChart(pay.series); drawErrs(pay.series, pay.reference);
   const ref = pay.reference;
   const rl = el("div", {class:"refline"});
   if (ref && ref.n_overlap) {
@@ -604,6 +816,7 @@ function renderRun() {
     rl.append(el("span", {class:"badge b-info", text:"No official series"}), "There is no published series with this exact definition, so the result is not externally verified.");
   }
   body.append(rl);
+  if (pay.analysis && !pay.analysis.error) body.append(renderStill(pay.analysis));
   if (r.approximate) body.append(el("ul", {class:"notes"}, el("li", {class:"warn",
     text:"This run is an approximation you approved. The reference check validates the substitute construction that was run, not the paper's own method."})));
   body.append(el("details", {class:"rep"}, el("summary", {text:"Full text report (every number comes from the engine)"}), el("pre", {class:"report", text: r.report})));
@@ -618,7 +831,9 @@ function drawChart(series) {
   const mk = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
   const pts = [{month: null, wealth: 1}, ...series];
   const lw = pts.map(p => Math.log(p.wealth));
-  let lo = Math.min(...lw), hi = Math.max(...lw); if (hi - lo < 0.1) { hi += .05; lo -= .05; }
+  let rw = null;
+  if (hasRef(series)) { let w = 1; rw = [0, ...series.map(s => { if (s.reference !== null && s.reference !== undefined) w *= 1 + s.reference / 100; return Math.log(w); })]; }
+  let lo = Math.min(...lw, ...(rw || [])), hi = Math.max(...lw, ...(rw || [])); if (hi - lo < 0.1) { hi += .05; lo -= .05; }
   const x = i => P.l + (W - P.l - P.r) * i / (pts.length - 1);
   const y = v => P.t + (H - P.t - P.b) * (1 - (v - lo) / (hi - lo));
   // gridlines at "nice" wealth levels
@@ -638,6 +853,7 @@ function drawChart(series) {
   const d = lw.map((v,i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("");
   svg.append(mk("path", {d: d + `L${x(pts.length-1).toFixed(1)},${H-P.b}L${P.l},${H-P.b}Z`, class:"area"}));
   svg.append(mk("path", {d, class:"line"}));
+  if (rw) svg.append(mk("path", {d: rw.map((v,i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join(""), class:"refl"}));
   const hov = mk("line", {y1:P.t, y2:H-P.b, class:"hov", visibility:"hidden"}); svg.append(hov);
   const dot = mk("circle", {r:3.5, fill:"var(--accent)", visibility:"hidden"}); svg.append(dot);
   host.append(svg);
@@ -648,15 +864,76 @@ function drawChart(series) {
     const p = pts[i]; hov.setAttribute("x1", x(i)); hov.setAttribute("x2", x(i)); hov.setAttribute("visibility", "visible");
     dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(lw[i])); dot.setAttribute("visibility", "visible");
     tip.style.display = "block"; tip.innerHTML = "";
-    tip.append(el("b", {text: p.month}), el("br"), `return ${pct(p.return, 2)}`, el("br"), `$1 → $${p.wealth.toFixed(p.wealth >= 100 ? 0 : 2)}`);
+    tip.append(el("b", {text: p.month}), el("br"), `rebuilt ${pct(p.return, 2)}`);
+    if (p.reference !== null && p.reference !== undefined) tip.append(el("br"), `official ${pct(p.reference, 2)} · diff ${((p.return - p.reference) * 100).toFixed(1)} bp`);
+    tip.append(el("br"), `$1 → $${p.wealth.toFixed(p.wealth >= 100 ? 0 : 2)}`);
     const tx = x(i) * rect.width / W; tip.style.left = Math.min(rect.width - tip.offsetWidth, Math.max(0, tx - tip.offsetWidth / 2)) + 12 + "px";
-    tip.style.top = (y(lw[i]) * rect.height / H - tip.offsetHeight - 8 + 34) + "px";
+    tip.style.top = (y(lw[i]) * rect.height / H - tip.offsetHeight - 8 + host.offsetTop) + "px";
   };
   svg.addEventListener("pointermove", move);
   svg.addEventListener("pointerleave", () => { tip.style.display = "none"; hov.setAttribute("visibility","hidden"); dot.setAttribute("visibility","hidden"); });
 }
+const hasRef = series => !!series && series.some(s => s.reference !== null && s.reference !== undefined);
+function drawErrs(series, ref) {
+  const host = $("errHost"); if (!host || !hasRef(series)) return;
+  host.innerHTML = "";
+  const W = Math.max(320, host.clientWidth || 700), H = 86, P = {l:46, r:12, t:6, b:18};
+  const ns = "http://www.w3.org/2000/svg";
+  const mk = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+  const svg = mk("svg", {id:"errs", viewBox:`0 0 ${W} ${H}`});
+  const tol = (ref && ref.tolerance ? ref.tolerance : 0.02) * 100;
+  const e = series.map(s => s.reference === null || s.reference === undefined ? null : (s.return - s.reference) * 100);
+  const m = Math.max(tol * 1.6, ...e.filter(v => v !== null).map(Math.abs));
+  const x = i => P.l + (W - P.l - P.r) * (i + 0.5) / series.length, bw = Math.max(0.6, (W - P.l - P.r) / series.length * 0.8);
+  const y = v => P.t + (H - P.t - P.b) * (1 - (v + m) / (2 * m));
+  svg.append(mk("rect", {x:P.l, width:W-P.l-P.r, y:y(tol), height:y(-tol)-y(tol), class:"band"}));
+  svg.append(mk("line", {x1:P.l, x2:W-P.r, y1:y(0), y2:y(0), class:"zero"}));
+  e.forEach((v, i) => { if (v === null || v === 0) return;
+    svg.append(mk("rect", {x:x(i)-bw/2, width:bw, y:Math.min(y(v), y(0)), height:Math.max(0.8, Math.abs(y(v)-y(0))), class:"bar" + (Math.abs(v) > tol + 1e-9 ? " out" : "")})); });
+  [m, 0, -m].forEach(v => { const t = mk("text", {x:P.l-6, y:y(v)+4, "text-anchor":"end", class:"axis"}); t.textContent = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1); svg.append(t); });
+  const first = series[0].month.slice(0,4), last = series[series.length-1].month.slice(0,4);
+  [[P.l, first, "start"], [W-P.r, last, "end"]].forEach(([xx, t, a]) => { const n = mk("text", {x:xx, y:H-4, "text-anchor":a, class:"axis"}); n.textContent = t; svg.append(n); });
+  host.append(svg);
+}
+
+function renderStill(a) {
+  const box = el("div", {class:"still"}, el("h4", {text:"Does it still work?"}),
+    el("div", {class:"sub", text:`The same construction over all ${a.n_months} months of data (${a.full_start} to ${a.full_end}). Extra context only; the label above does not depend on it.`}));
+  const left = el("div"), right = el("div");
+  const ps = a.periods || [];
+  if (ps.length) {
+    const mx = Math.max(...ps.map(q => Math.abs(q.mean_monthly)), 1e-9);
+    left.append(el("div", {class:"muted", style:"margin-bottom:4px", text:"Mean return per month, by period"}));
+    ps.forEach(q => left.append(el("div", {class:"pbar"},
+      el("div", {class:"nm"}, ({"before the paper's sample":"Before the paper", "the paper's sample":"Paper's sample", "after the paper's sample":"After the paper"}[q.name] || q.name),
+        el("small", {text:`${q.start} – ${q.end}`})),
+      el("div", {class:"track"}, el("div", {class:"fill" + (q.name === "the paper's sample" ? " paper" : ""),
+        style:`width:${(Math.abs(q.mean_monthly) / mx * 100).toFixed(1)}%;${q.mean_monthly < 0 ? "background:var(--bad)" : ""}`})),
+      el("div", {class:"vv"}, pct(q.mean_monthly, 2), el("small", {text:`t = ${num(q.t_stat)}`})))));
+  } else left.append(el("div", {class:"muted", text:"The paper's sample dates are unknown, so there is no in-sample / after-sample split."}));
+  const regs = a.regressions || [];
+  if (regs.length) {
+    const tb = el("tbody");
+    regs.forEach(g => tb.append(el("tr", {},
+      el("td", {text: ({capm:"CAPM", ff5_mom:"FF5 + Momentum"}[g.model] || g.model) + (g.excluded.length ? ` (without ${g.excluded.join(", ")})` : "")}),
+      el("td", {text: pct(g.alpha_monthly, 2)}), el("td", {text: num(g.alpha_t)}), el("td", {text: g.r2.toFixed(2)}))));
+    right.append(el("div", {class:"muted", style:"margin-bottom:4px", text:"Alpha after controlling for known factors"}),
+      el("div", {class:"tbl-wrap"}, el("table", {}, el("thead", {}, el("tr", {}, el("th", {text:"Model"}), el("th", {text:"Alpha / mo"}), el("th", {text:"t"}), el("th", {text:"R²"}))), tb)));
+  }
+  box.append(el("div", {class:"cols"}, left, right));
+  const ins = ps.find(q => q.name === "the paper's sample"), aft = ps.find(q => q.name.startsWith("after"));
+  const ff = regs.find(g => g.model === "ff5_mom");
+  const take = [];
+  if (ins && aft) take.push(`After the paper's sample the mean return is ${pct(aft.mean_monthly, 2)} per month, ${Math.round(aft.mean_monthly / ins.mean_monthly * 100)}% of the ${pct(ins.mean_monthly, 2)} inside it` +
+    (Math.abs(aft.t_stat) < 2 ? `, and no longer significant (t = ${num(aft.t_stat)}).` : ` (t = ${num(aft.t_stat)}, still significant).`));
+  if (ff) take.push(Math.abs(ff.alpha_t) >= 2 ? `FF5 + Momentum${ff.excluded.length ? " (without " + ff.excluded.join(", ") + ")" : ""} leaves a significant alpha of ${pct(ff.alpha_monthly, 2)} per month: the other factors do not explain it.`
+    : `FF5 + Momentum${ff.excluded.length ? " (without " + ff.excluded.join(", ") + ")" : ""} explains it: the alpha is ${pct(ff.alpha_monthly, 2)} per month (t = ${num(ff.alpha_t)}).`);
+  if (take.length) box.append(el("div", {class:"take", text: take.join(" ")}));
+  return box;
+}
+
 let resizeT = null;
-addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (S.run && S.run.payload) drawChart(S.run.payload.series); }, 150); });
+addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (S.run && S.run.payload) { drawChart(S.run.payload.series); drawErrs(S.run.payload.series, S.run.payload.reference); } }, 150); });
 
 /* ---------- step 4: trace ---------- */
 function renderTrace() {

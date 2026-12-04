@@ -33,7 +33,7 @@ from pydantic import BaseModel, Field
 HERE = Path(__file__).parent
 load_dotenv(HERE / ".env")
 
-from factorrepro import orchestrator, retrieval  # noqa: E402  (after .env is loaded)
+from factorrepro import detect, orchestrator, retrieval  # noqa: E402  (after .env is loaded)
 from factorrepro.llm import LLMError  # noqa: E402
 from factorrepro.research_spec import ResearchSpec  # noqa: E402
 
@@ -117,6 +117,11 @@ def _paper(paper_id: str) -> retrieval.PaperDocument:
     return doc
 
 
+def _meta(doc: retrieval.PaperDocument) -> dict:
+    """Paper meta plus a quick guess of which factor(s) it builds (goal suggestions for the UI)."""
+    return {**doc.to_meta(), "factors": detect.detect_factors(doc)}
+
+
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(HERE / "static" / "index.html")
@@ -140,7 +145,7 @@ async def upload_paper(file: UploadFile = File(...)) -> dict:
         doc = retrieval.ingest_pdf_bytes(data, file.filename or "upload.pdf")
     except retrieval.PaperReadError as e:
         raise HTTPException(400, str(e)) from e
-    return doc.to_meta()
+    return _meta(doc)
 
 
 @app.post("/api/papers/bundled")
@@ -149,7 +154,7 @@ def load_bundled(req: BundledRequest) -> dict:
     if not match:
         raise HTTPException(404, f"no bundled paper named {req.name!r}")
     try:
-        return retrieval.ingest_pdf(match[0]).to_meta()
+        return _meta(retrieval.ingest_pdf(match[0]))
     except retrieval.PaperReadError as e:
         raise HTTPException(400, str(e)) from e
 

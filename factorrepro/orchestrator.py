@@ -188,6 +188,15 @@ def _engine_compute(execution: dict) -> dict:
     return metrics.export_payload(result, cmp)
 
 
+def _analysis(spec: ResearchSpec, execution: dict) -> dict:
+    """A's 'does it still work?' extras (paper sample vs after, CAPM / FF5+Mom alpha). Never fails the run."""
+    try:
+        from factorrepro.engine import analysis
+        return analysis.analyze_execution(execution, spec.sample_start.value, spec.sample_end.value)
+    except Exception as e:  # noqa: BLE001 - optional extras; the main result stands without them
+        return {"error": f"{type(e).__name__}: {e}"}
+
+
 def _clip_to_data(execution: dict) -> tuple[dict, list[str]]:
     """Clip requested dates to the dataset's coverage; say so instead of failing silently."""
     notes = []
@@ -284,6 +293,7 @@ def execute(spec: ResearchSpec, plan_out: dict, approval: str | None = None) -> 
     except Exception as e:  # noqa: BLE001 - engine errors carry their own explanation
         return dict(base, status="failed", label=None, error=f"{type(e).__name__}: {e}",
                     report=f"Computation failed (technical problem, not a verdict on the paper): {e}")
+    payload["analysis"] = _analysis(spec, execution)
     label = grade(plan_out, payload)
     if plan_out.get("interim") and label == "A":
         notes.append("method match was checked by the interim matcher, not C's compiler")
