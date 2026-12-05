@@ -126,3 +126,14 @@ def test_cache_from_older_text_extraction_is_ignored(tmp_path):
     meta.pop("text_version")
     meta_path.write_text(json.dumps(meta), encoding="utf-8")
     assert retrieval.load_paper(doc.paper_id, tmp_path) is None   # re-read instead of serving old text
+
+
+def test_verify_quote_tolerates_spaces_lost_around_italic_words():
+    # Real PDF text (Fama-French 2015, p6): italic/math words lose their surrounding spaces.
+    page = ("We\nsort stocks independently into twoSizegroups, twoB/M\ngroups, twoOPgroups, and twoInvgroups using NYSE\n"
+            "medians as breakpoints. the factors from the2×3or2×2sorts may isolate exposures")
+    doc = retrieval.PaperDocument(paper_id="x" * 16, title="t", source_name="t.pdf", pages=[page])
+    assert retrieval.verify_quote(doc, 1, "sort stocks independently into two Size groups, two B/M groups")
+    assert retrieval.verify_quote(doc, 1, "the factors from the 2x3 or 2x2 sorts")
+    assert not retrieval.verify_quote(doc, 1, "two Size groups, two OP groups")      # words left out: not verbatim
+    assert not retrieval.verify_quote(doc, 1, "the factors from the 2x3 or 3x3 sorts")  # different numbers

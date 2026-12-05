@@ -70,6 +70,7 @@ def normalize(text: str) -> str:
     """Lowercase, unify ligatures/dashes/quotes and collapse whitespace, so quotes survive PDF quirks."""
     t = unicodedata.normalize("NFKC", text)
     t = t.replace("−", "-").replace("–", "-").replace("—", "-").replace("­", "")
+    t = t.replace("×", "x")  # "2×3" and "2x3" are the same grid
     t = t.replace("‘", "'").replace("’", "'").replace("“", '"').replace("”", '"')
     t = re.sub(r"-\s*\n\s*", "", t)  # words hyphenated across a line break
     return re.sub(r"\s+", " ", t).strip().lower()
@@ -190,6 +191,11 @@ def verify_quote(doc: PaperDocument, page: int, quote: str, min_ratio: float = 0
     if not q:
         return False
     if q in p:
+        return True
+    # PDFs typeset with italic/math fonts often lose the spaces around those words ("twoSizegroups",
+    # "the2×3sorts"), while the model quotes them with spaces. Same characters in the same order still count.
+    q_tight, p_tight = q.replace(" ", ""), p.replace(" ", "")
+    if len(q_tight) >= 20 and q_tight in p_tight:
         return True
     qw, pw = q.split(), p.split()
     if len(qw) < 6:

@@ -4,37 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FactorRepro</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6e6a'/%3E%3Cpath d='M7 22l6-7 5 4 7-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%237a1f2b'/%3E%3Cpath d='M7 22l6-7 5 4 7-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f6f7f8; --panel: #ffffff; --ink: #16191d; --ink-2: #4a525c; --ink-3: #7a838e;
-  --line: #e2e5e9; --line-2: #eef0f2; --accent: #0f6e6a; --accent-ink: #ffffff; --accent-soft: #e3f1f0;
-  --ok: #1f7a3d; --ok-soft: #e4f3e8; --info: #2457a6; --info-soft: #e6eefa;
-  --warn: #9a5b00; --warn-soft: #fbf0dc; --bad: #b3261e; --bad-soft: #fbe6e4; --mute-soft: #eceef1;
-  --mark: #fff2a8; --shadow: 0 1px 2px rgba(16,24,32,.05), 0 2px 8px rgba(16,24,32,.04);
-  --ref: #c2410c;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg: #f7f4ee; --panel: #fffdf8; --ink: #1b1a17; --ink-2: #4b463d; --ink-3: #857d70;
+  --line: #e2dccf; --line-2: #ede8dd; --accent: #7a1f2b; --accent-ink: #ffffff; --accent-soft: #f3e6e3;
+  --ok: #2f6b3a; --ok-soft: #e7efe3; --info: #2c4a73; --info-soft: #e6ebf2;
+  --warn: #8a5a10; --warn-soft: #f6ecd8; --bad: #a8261c; --bad-soft: #f7e3df; --mute-soft: #efeae0;
+  --mark: #f6e7a8; --shadow: none; --ref: #b8860b; --btn: #1b1a17; --btn-ink: #fffdf8; --rule: #1b1a17;
+  --serif: "Source Serif 4", "Source Serif Pro", Charter, "Bitstream Charter", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111417; --panel: #181c20; --ink: #e8ebee; --ink-2: #b3bac2; --ink-3: #848d97;
-    --line: #2a3036; --line-2: #22272c; --accent: #4fb8b1; --accent-ink: #062523; --accent-soft: #173431;
-    --ok: #6fcf8f; --ok-soft: #173322; --info: #8ab4f8; --info-soft: #1a2a42;
-    --warn: #f0b860; --warn-soft: #3a2c12; --bad: #f28b82; --bad-soft: #3d1d1b; --mute-soft: #262b31;
-    --mark: #5a4b00; --shadow: none; --ref: #fb923c;
+    --bg: #141414; --panel: #1c1c1c; --ink: #ececec; --ink-2: #b5b5b5; --ink-3: #808080;
+    --line: #2e2e2e; --line-2: #242424; --accent: #e06b78; --accent-ink: #1c1c1c; --accent-soft: #33201f;
+    --ok: #7fc495; --ok-soft: #1b2a20; --info: #8fb0e0; --info-soft: #1b2433;
+    --warn: #deb05e; --warn-soft: #2f2714; --bad: #ef8a80; --bad-soft: #382020; --mute-soft: #262626;
+    --mark: #5a4b00; --shadow: none; --ref: #e0b45a; --btn: #e06b78; --btn-ink: #1c1c1c; --rule: #2e2e2e;
   }
 }
 :root[data-theme="dark"] {
-  --ref: #fb923c;
-  --bg: #111417; --panel: #181c20; --ink: #e8ebee; --ink-2: #b3bac2; --ink-3: #848d97;
-  --line: #2a3036; --line-2: #22272c; --accent: #4fb8b1; --accent-ink: #062523; --accent-soft: #173431;
-  --ok: #6fcf8f; --ok-soft: #173322; --info: #8ab4f8; --info-soft: #1a2a42;
-  --warn: #f0b860; --warn-soft: #3a2c12; --bad: #f28b82; --bad-soft: #3d1d1b; --mute-soft: #262b31;
-  --mark: #5a4b00; --shadow: none;
+  --bg: #141414; --panel: #1c1c1c; --ink: #ececec; --ink-2: #b5b5b5; --ink-3: #808080;
+    --line: #2e2e2e; --line-2: #242424; --accent: #e06b78; --accent-ink: #1c1c1c; --accent-soft: #33201f;
+    --ok: #7fc495; --ok-soft: #1b2a20; --info: #8fb0e0; --info-soft: #1b2433;
+    --warn: #deb05e; --warn-soft: #2f2714; --bad: #ef8a80; --bad-soft: #382020; --mute-soft: #262626;
+    --mark: #5a4b00; --shadow: none; --ref: #e0b45a; --btn: #e06b78; --btn-ink: #1c1c1c; --rule: #2e2e2e;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+body { background: var(--bg); color: var(--ink); font: 14.5px/1.55 var(--serif); font-variant-numeric: lining-nums; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
@@ -53,6 +55,7 @@ main.wrap { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20p
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
 .side { align-self: start; position: sticky; top: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 901px) { .side { max-height: calc(100vh - 32px); overflow: auto; } }
 @media (max-width: 900px) { .side { position: static; } }
 .side h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 600; }
 label.lbl { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
@@ -277,6 +280,106 @@ table.req td.dcell { min-width: 96px; }
 @media (max-width: 640px) { .pbar { grid-template-columns: 104px minmax(0, 1fr) 76px; } }
 .still table td, .still table th { padding: 6px 8px; }
 .still .take { margin-top: 10px; font-size: 13px; color: var(--ink); background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+/* layout: once a factor is rebuilt, the result comes first and the evidence folds away */
+.content > #hero { order: 0; } .content > #summary { order: 1; } .content > #evLabel { order: 3; }
+.content > #live { order: 4; } .content > #s1 { order: 5; } .content > #s2 { order: 6; } .content > #s3 { order: 7; }
+.content.has-result > #s3 { order: 2; }
+#evLabel { display: none; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin: 6px 0 -6px 2px; }
+.content.has-result > #evLabel { display: block; }
+.fold-btn { display: none; }
+.content.has-result .fold-btn { display: inline-block; }
+.step.fold > .body { display: none; }
+.step.fold > .head { border-bottom: 0; }
+.live .raw { margin-top: 10px; border-top: 1px solid var(--line-2); padding-top: 8px; }
+.live .raw > summary { cursor: pointer; font-size: 12.5px; color: var(--ink-2); }
+.live .raw[open] > summary { margin-bottom: 8px; }
+.live.collapsed .raw-host { display: none; }
+/* live activity feed */
+.live { display: none; padding: 12px 14px; }
+.live.on { display: block; }
+.live .lh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.live .lh b { font-size: 14px; }
+.live .lh .grow { flex: 1; }
+.live .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.live.running .pulse { background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+.feed { list-style: none; margin: 10px 0 0; padding: 0; max-height: 340px; overflow: auto; border-top: 1px solid var(--line-2); }
+.live.collapsed .feed { display: none; }
+.feed .sec { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); padding: 10px 0 4px; }
+.feed .row { display: grid; grid-template-columns: 18px 48px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 6px 0; border-bottom: 1px solid var(--line-2); font-size: 13px; }
+.feed .row:last-child { border-bottom: 0; }
+.feed .ic { width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+.feed .done .ic { background: var(--ok-soft); color: var(--ok); }
+.feed .fail .ic { background: var(--bad-soft); color: var(--bad); }
+.feed .warn .ic, .feed .wait .ic { background: var(--warn-soft); color: var(--warn); }
+.feed .run .ic { border: 2px solid var(--accent); border-right-color: transparent; animation: sp .8s linear infinite; }
+.feed .tm { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12px; padding-top: 1px; }
+.feed .tx .ln { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.feed .run .tx .ln > span:last-child { color: var(--ink); font-weight: 600; }
+.feed .dt { color: var(--ink-2); font-size: 12px; margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; word-break: break-word; }
+.feed .dt code { font-family: var(--mono); font-size: 11.5px; background: var(--line-2); border-radius: 4px; padding: 0 5px; color: var(--ink-2); }
+.feed .dur { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 1px; }
+.ag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--mute-soft); color: var(--ink-2); white-space: nowrap; }
+.ag.Extractor, .ag.Retriever { background: var(--info-soft); color: var(--info); }
+.ag.Critic { background: var(--warn-soft); color: var(--warn); }
+.ag.Compiler, .ag.Checker { background: var(--accent-soft); color: var(--accent); }
+.ag.Engine { background: var(--ok-soft); color: var(--ok); }
+.ag.You { background: var(--line-2); color: var(--ink); }
+@media (max-width: 640px) { .feed .row { grid-template-columns: 18px minmax(0, 1fr) auto; } .feed .tm { display: none; } }
+/* about */
+.about-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
+.about-bg.on { display: block; }
+.about { position: fixed; z-index: 21; top: 5vh; left: 50%; transform: translateX(-50%); width: min(780px, calc(100vw - 32px)); max-height: 90vh; overflow: auto; display: none; padding: 22px 24px; }
+.about.on { display: block; }
+.about h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.01em; }
+.about h3 { margin: 18px 0 6px; font-size: 14px; }
+.about p, .about li { color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+.about p { margin: 0 0 8px; }
+.about ul { margin: 0; padding-left: 18px; }
+.about .x { position: sticky; top: 0; float: right; }
+.about .steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.about .steps3 div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--ink-2); }
+.about .steps3 b { display: block; color: var(--ink); margin-bottom: 4px; }
+.about .labels { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.about .labels .L { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; }
+.about dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 13px; }
+.about dt { font-weight: 600; color: var(--ink); } .about dd { margin: 0; color: var(--ink-2); }
+.about .eg { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--ink); }
+@media (max-width: 640px) { .about .steps3 { grid-template-columns: 1fr; } .about dl { grid-template-columns: 1fr; } .about { padding: 18px 16px; } }
+.hero-why { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 13px; color: var(--ink); max-width: 80ch; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+/* history */
+.hist-head { display: flex; align-items: center; gap: 8px; }
+.hist-head h2 { flex: 1; }
+.hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow: auto; }
+.hist li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 22px; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; cursor: pointer; background: var(--panel); }
+.hist li:hover { border-color: var(--accent); }
+.hist li.cur { border-color: var(--accent); background: var(--accent-soft); }
+.hist .L { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+.hist .t { font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist .s { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist .del { border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 15px; padding: 0; }
+.hist .del:hover { color: var(--bad); }
+.hist-empty { font-size: 12.5px; color: var(--ink-3); }
+.restored { font-size: 12.5px; color: var(--ink-2); background: var(--info-soft); border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; }
+/* ---------- Journal style: a research report, not an app ---------- */
+header.top { border-bottom: 2px solid var(--rule); }
+.brand { font-variant: small-caps; letter-spacing: .04em; font-size: 19px; font-weight: 700; }
+.brand svg rect { rx: 3px; }
+.panel { border-radius: 2px; }
+.btn, .chip, .badge, .iconbtn, .st, .tile, .label-card, .hist li, .hist .L, .pg, .ag, .L, input, select, textarea, .detected,
+.paper-meta, .busy, .err, .verdict, .chart-box, .cand, .call, .flow div, .about .steps3 div, .hero-why, .eg, .still .take,
+.restored, pre.report, .tbl-wrap, .drawer, .step > .head .num, .headline .L, .about .labels .L, .still, .tiles .tile { border-radius: 2px !important; }
+.btn.primary { background: var(--btn); color: var(--btn-ink); }
+.side h2, #evLabel, .feed .sec, th, .tile .k, .hist-head h2 { font-variant: small-caps; text-transform: none !important; letter-spacing: .07em; font-size: 13.5px; }
+h1, .empty-hero h1, .about h2 { font-weight: 700; letter-spacing: -.005em; }
+.tile { border-top: 2px solid var(--ink) !important; }
+.tile .n, .vv, td, .tm, .dur, #liveMeta, .h2 { font-variant-numeric: tabular-nums lining-nums; }
+.step > .head .num { background: var(--ink); color: var(--panel); }
+.step.done > .head .num { background: var(--accent); color: var(--accent-ink); }
+.label-card .L, .headline .L { font-family: var(--serif); }
+.headline .h1 { font-size: 19px; }
+td.fname, code, .call .nm, .feed .dt code { font-size: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
@@ -289,6 +392,7 @@ table.req td.dcell { min-width: 96px; }
     </div>
     <div class="tag">Read a factor paper, match it to frozen data, rebuild the factor, check it against the official series.</div>
     <div class="spacer"></div>
+    <button class="iconbtn" id="aboutBtn" title="What this agent is for">What is this?</button>
     <button class="iconbtn" id="themeBtn" title="Switch light / dark">Theme</button>
   </div>
 </header>
@@ -326,11 +430,16 @@ table.req td.dcell { min-width: 96px; }
     <button class="btn primary block" id="readBtn" disabled>Read paper</button>
     <div class="busy" id="busy"><div class="spin"></div><span id="busyText">Working…</span></div>
     <div class="err" id="err" role="alert"></div>
+
+    <div class="hist-head"><h2>History</h2><button class="linkbtn" id="histClear" style="font-size:12px">Clear all</button></div>
+    <ul class="hist" id="hist" aria-label="Earlier runs in this browser"></ul>
+    <div class="hint">Saved in this browser only. Click a run to see it again without calling the model.</div>
   </aside>
 
   <section class="content">
     <div class="panel empty-hero" id="hero">
       <h1>Reproduce a factor from its paper</h1>
+      <div class="hero-why"><b>New to this?</b> Finance papers claim that some groups of stocks beat others (cheap beats expensive, recent winners keep winning). FactorRepro checks such a claim from the paper itself: it reads the recipe, rebuilds the portfolio from public data and tells you whether the paper's result holds. <button class="linkbtn" id="heroAbout">What it is for and who uses it</button></div>
       <p>Pick a paper and say which factor to rebuild. Three agents work in turn, and every step is shown below with its evidence. Nothing is computed until the plan either matches the paper exactly or you approve the differences.</p>
       <div class="flow">
         <div><b>1 · Read</b>The extractor fills a requirements table from the paper, citing a page for each value. A critic re-checks it.</div>
@@ -344,13 +453,22 @@ table.req td.dcell { min-width: 96px; }
       <div class="headline" id="headline"></div>
     </div>
 
+    <div class="panel live" id="live" aria-label="Live activity">
+      <div class="lh"><span class="pulse"></span><b>What the agent is doing</b><span class="muted grow" id="liveMeta"></span>
+        <button class="iconbtn" id="liveToggle" aria-expanded="true">Hide</button></div>
+      <ol class="feed" id="feed" aria-live="polite"></ol>
+      <div class="raw-host" id="liveRaw"></div>
+    </div>
+
+    <div id="evLabel">How the agent got there</div>
+
     <div class="panel step idle" id="s1">
-      <div class="head"><div class="num">1</div><div class="grow"><h3>Paper vs. data</h3><div class="who">Extractor + Critic read the paper (with page evidence) · Compiler checks each field against the data</div></div><span id="s1badge"></span></div>
+      <div class="head"><div class="num">1</div><div class="grow"><h3>Paper vs. data</h3><div class="who">Extractor + Critic read the paper (with page evidence) · Compiler checks each field against the data</div></div><span id="s1badge"></span><button class="iconbtn fold-btn" data-fold="s1">Show</button></div>
       <div class="body" id="s1body">Load a paper and press “Read paper”.</div>
     </div>
 
     <div class="panel step idle" id="s2">
-      <div class="head"><div class="num">2</div><div class="grow"><h3>Plan</h3><div class="who">Compiler · which dataset and legs will be used</div></div><span id="s2badge"></span></div>
+      <div class="head"><div class="num">2</div><div class="grow"><h3>Plan</h3><div class="who">Compiler · which dataset and legs will be used</div></div><span id="s2badge"></span><button class="iconbtn fold-btn" data-fold="s2">Show</button></div>
       <div class="body" id="s2body">Waiting for the requirements table.</div>
     </div>
 
@@ -359,12 +477,61 @@ table.req td.dcell { min-width: 96px; }
       <div class="body" id="s3body">Runs once the plan is exact or approved.</div>
     </div>
 
-    <div class="panel step idle" id="s4">
-      <div class="head"><div class="num">4</div><div class="grow"><h3>Agent trace</h3><div class="who">Tool calls as they happen · model usage and timing after reading</div></div><span id="s4badge" role="status"></span></div>
-      <div class="body" id="s4body">Nothing has run yet.</div>
-    </div>
   </section>
 </main>
+
+<div class="about-bg" id="aboutBg"></div>
+<div class="panel about" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <button class="iconbtn x" id="aboutClose">Close</button>
+  <h2 id="aboutTitle">What FactorRepro is for</h2>
+  <p>An agent that checks whether a finance paper's headline result can be rebuilt from public data, and tells you exactly where its rebuild matches the paper and where it does not.</p>
+
+  <h3>The problem</h3>
+  <p>Many asset-pricing papers claim that one group of stocks earns more than another: cheap (value) stocks beat expensive ones, recent winners keep winning (momentum), small firms beat large ones. Each claim is turned into a <b>factor</b>: a portfolio that buys one group and sells the other, so its return measures the effect on its own.</p>
+  <p>Hundreds of factors have been published, and many are hard to reproduce. The exact recipe (which stocks, which past months are used to rank them, how they are weighted, how often the portfolio is rebuilt) is spread over a long PDF, and a small change in the recipe can change the answer. Checking one paper by hand takes hours of reading and coding.</p>
+
+  <h3>Who would use it</h3>
+  <ul>
+    <li><b>Students and analysts</b> reading a paper who want to see whether its main result holds, without writing code.</li>
+    <li><b>Quant researchers</b> deciding whether a factor is worth adding to a model: does it still earn a premium after the paper was published?</li>
+    <li><b>Reviewers and teaching staff</b> checking a replication: every value links to a page of the paper, and every number to a public data file.</li>
+  </ul>
+
+  <h3>What the agent does</h3>
+  <div class="steps3">
+    <div><b>1 · Read</b>A language model fills a 16-field recipe from the paper and must quote a page for every value. A second model call (the critic) re-reads the pages and challenges wrong fields. Anything the paper does not say stays “unknown”; nothing is guessed.</div>
+    <div><b>2 · Match</b>A rule-based compiler compares the recipe with every dataset in a frozen copy of the Ken French Data Library and lists each difference. If the data can only build something close, you have to approve the substitute first.</div>
+    <div><b>3 · Rebuild and check</b>A deterministic engine computes the factor's monthly returns, compares them with the official series month by month (within 2 basis points), and shows whether the effect still works after the paper's sample.</div>
+  </div>
+  <p style="margin-top:8px">The language model only reads. It never computes a number: every return and statistic comes from the engine.</p>
+
+  <h3>What the result labels mean</h3>
+  <div class="labels">
+    <div class="L lab-A">A</div><div>Rebuilt and matches the official series. The paper's recipe and the public data agree.</div>
+    <div class="L lab-B">B</div><div>Rebuilt exactly as the paper describes, but there is no official series to compare with.</div>
+    <div class="L lab-C">C</div><div>Approximate: the data could not follow the paper exactly, and you approved a stated substitute.</div>
+    <div class="L lab-D">D</div><div>Not run: the paper leaves out something the rebuild needs, or the data cannot support it.</div>
+  </div>
+
+  <h3>A one-minute example</h3>
+  <div class="eg">Choose <b>Momentum-example.pdf</b> and press <b>Read paper</b>. The agent finds that stocks are ranked on returns from 12 to 2 months back, matches this to Ken French's momentum portfolios, rebuilds the factor and checks it against the official momentum series. Every field in the table links to the page it came from.</div>
+
+  <h3>What it does not do</h3>
+  <ul>
+    <li>It does not download stock-level data or invent data. It works only with frozen, public portfolio returns, so it can rebuild the factors those portfolios support: value, size, momentum, profitability, investment, short- and long-term reversal, accruals, net share issues, beta, volatility and earnings-to-price.</li>
+    <li>It does not judge whether a paper is good. It checks whether the stated recipe reproduces the stated factor.</li>
+  </ul>
+
+  <h3>Words used on the page</h3>
+  <dl>
+    <dt>Factor</dt><dd>A portfolio that buys one group of stocks and sells another; its return measures one effect.</dd>
+    <dt>Long-short</dt><dd>Buy (long) one group and sell (short) the other, so the market's overall move mostly cancels out.</dd>
+    <dt>Ken French Data Library</dt><dd>A free public library of US stock portfolio returns kept by Professor Kenneth French; the standard source for these factors.</dd>
+    <dt>Ranking window</dt><dd>The past months used to sort stocks, written t−12 … t−2 (from 12 months ago to 2 months ago).</dd>
+    <dt>Basis point (bp)</dt><dd>0.01 percentage points. A rebuild passes if it is within 2 bp of the official series every month.</dd>
+    <dt>t-statistic</dt><dd>How clearly the average return differs from zero; above about 2 is usually read as a real effect.</dd>
+  </dl>
+</div>
 
 <div class="drawer-bg" id="drawerBg"></div>
 <aside class="drawer" id="drawer" aria-label="Page viewer">
@@ -554,7 +721,8 @@ function resetFrom(step) {
   if (step <= 1) { S.spec = null; S.reading = null; S.liveRead = null; S.edited = new Set(); idle("s1", "Load a paper and press “Read paper”."); }
   if (step <= 2) { S.plan = null; idle("s2", "Waiting for the requirements table."); }
   if (step <= 3) { S.run = null; idle("s3", "Runs once the plan is exact or approved."); }
-  if (step <= 1) idle("s4", "Nothing has run yet.");
+  if (step <= 3) setResultLayout(false);
+  if (step <= 1) { $("liveRaw").replaceChildren(); ACT.rows = []; ACT.t0 = 0; ACT.open = {}; $("live").classList.remove("on"); renderFeed(); S.histId = null; if ($("hist")) renderHistory(); }
 }
 function idle(id, text) { const s = $(id); s.classList.add("idle"); s.classList.remove("done"); $(id+"body").textContent = text; const b = $(id+"badge"); if (b) b.innerHTML = ""; }
 function open(id) { $("hero").style.display = "none"; const s = $(id); s.classList.remove("idle"); s.classList.add("done"); const b = $(id+"body"); b.innerHTML = ""; return b; }
@@ -622,6 +790,195 @@ function renderSummary() {
   h.append(el("div", {class:"L " + lc, text:L}), el("div", {}, el("div", {class:"h1", text:h1}), el("div", {class:"h2", text:h2})));
 }
 
+/* ---------- live activity feed ---------- */
+const ACT = {rows: [], t0: 0, timer: null, open: {}};
+const MODEL_STEP = {
+  extract: ["Extractor", "Language model reads the retrieved pages and decides: search the paper, open a page, or fill in the recipe"],
+  extract_final: ["Extractor", "Language model fills in the recipe (tool budget used up)"],
+  extract_repair: ["Extractor", "Language model fixes an answer that did not fit the recipe form"],
+  critic: ["Critic", "Critic re-reads the pages and checks every field of the recipe"],
+  critic_repair: ["Critic", "Critic fixes an answer that did not fit its form"],
+  revise: ["Extractor", "Language model revises only the fields the critic flagged"],
+};
+const secs = ms => (ms / 1000).toFixed(1) + "s";
+function setFold(id, folded) {
+  $(id).classList.toggle("fold", folded);
+  const b = document.querySelector(`[data-fold="${id}"]`); if (b) b.textContent = folded ? "Show" : "Hide";
+}
+function setLive(collapsed) {
+  $("live").classList.toggle("collapsed", collapsed);
+  $("liveToggle").textContent = collapsed ? "Show" : "Hide"; $("liveToggle").setAttribute("aria-expanded", String(!collapsed));
+}
+// A rebuilt factor moves to the top; the paper table, plan and activity log fold under "How the agent got there".
+function setResultLayout(on) {
+  document.querySelector(".content").classList.toggle("has-result", on);
+  setFold("s1", on); setFold("s2", on);
+  if (on) setLive(true);
+}
+// links into a folded panel (stepper, "missing" links) open it first
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+  const t = document.querySelector(a.getAttribute("href")); const panel = t && t.closest(".step");
+  if (panel && panel.classList.contains("fold")) setFold(panel.id, false);
+});
+document.querySelectorAll("[data-fold]").forEach(b => b.onclick = () => setFold(b.dataset.fold, !$(b.dataset.fold).classList.contains("fold")));
+function actReset() { ACT.rows = []; ACT.t0 = performance.now(); ACT.open = {}; $("live").classList.add("on"); setLive(false); renderFeed(); }
+function actSection(text) { ACT.rows.push({sec: text}); renderFeed(); }
+function actAdd(agent, text, o = {}) {
+  const now = performance.now();
+  const r = {agent, text, tool: o.tool || null, detail: o.detail || "", pages: o.pages || [], state: o.state || "done",
+    t: now, end: (o.state || "done") === "run" ? null : now};
+  ACT.rows.push(r); renderFeed(); return r;
+}
+function actEnd(r, state = "done", detail = null, pages = null) {
+  if (!r) return; r.state = state; r.end = performance.now();
+  if (detail !== null) r.detail = detail; if (pages) r.pages = pages; renderFeed();
+}
+function actFinishOpen(state = "fail", detail = "stopped") { ACT.rows.forEach(r => { if (r.state === "run") actEnd(r, state, detail); }); }
+function renderFeed() {
+  const feed = $("feed"), live = $("live");
+  const running = ACT.rows.some(r => r.state === "run");
+  live.classList.toggle("running", running);
+  clearInterval(ACT.timer);
+  if (running) ACT.timer = setInterval(renderFeed, 500);
+  const nSteps = ACT.rows.filter(r => !r.sec).length;
+  const last = ACT.rows.filter(r => !r.sec).slice(-1)[0];
+  const elapsed = last ? ((running ? performance.now() : (last.end || last.t)) - ACT.t0) : 0;
+  const llm = (!running && S.reading && S.reading.llm_calls) || [];
+  const tok = llm.reduce((a, c) => a + (c.prompt_tokens || c.input_tokens || 0) + (c.completion_tokens || c.output_tokens || 0), 0);
+  $("liveMeta").textContent = nSteps ? `${nSteps} step${nSteps === 1 ? "" : "s"} · ${secs(elapsed)}` + (running ? " · running" :
+    llm.length ? ` · ${llm.length} model call${llm.length === 1 ? "" : "s"}` + (tok ? ` · ${tok.toLocaleString()} tokens` : "") : "") : "";
+  const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
+  feed.replaceChildren(...ACT.rows.map(r => r.sec ? el("li", {class:"sec", text:r.sec}) :
+    el("li", {class:"row " + r.state},
+      el("span", {class:"ic", text: {done:"✓", fail:"✕", warn:"!", wait:"…"}[r.state] || ""}),
+      el("span", {class:"tm", text:"+" + secs(r.t - ACT.t0)}),
+      el("div", {class:"tx"},
+        el("div", {class:"ln"}, el("span", {class:"ag " + r.agent, text:r.agent}), el("span", {text:r.text})),
+        (r.tool || r.detail || r.pages.length) ? el("div", {class:"dt"},
+          r.tool ? el("code", {text:r.tool}) : null, r.detail ? el("span", {text:r.detail}) : null,
+          ...r.pages.map(pg => el("button", {class:"pg", text:"p" + pg, title:"Open this page", onclick:() => showPage(pg)}))) : null),
+      el("span", {class:"dur", text: r.state === "run" ? secs(performance.now() - r.t) : r.end - r.t > 50 ? secs(r.end - r.t) : ""}))));
+  if (atBottom || running) feed.scrollTop = feed.scrollHeight;
+}
+function onReadEvent(type, data) {
+  if (type === "phase") {
+    if (data.name === "extract") {
+      actSection("Step 1 · Reading the paper");
+      ACT.open.seed = actAdd("Retriever", "Searching the whole paper for pages about your goal", {state:"run", tool:"seed_search"});
+    } else if (data.name === "critic") actSection("Second opinion · critic");
+    else if (data.name === "verify") ACT.open.verify = actAdd("Checker", "Checking every quote against the page it cites", {state:"run", tool:"verify_evidence"});
+  } else if (type === "model") {
+    const [agent, text] = MODEL_STEP[data.purpose] || ["Extractor", `Language model call (${data.purpose})`];
+    if (data.state === "start") ACT.open.model = actAdd(agent, text, {state:"run", tool:"LLM · " + data.purpose});
+    else {
+      const tok = data.input_tokens ? ` · ${Number(data.input_tokens).toLocaleString()} in / ${Number(data.output_tokens || 0).toLocaleString()} out tokens` : "";
+      const tries = data.attempts > 1 ? ` · ${data.attempts} attempts` : "";
+      actEnd(ACT.open.model, data.ok ? "done" : "fail", data.ok ? `answered${tok}${tries}` : "model call failed");
+      ACT.open.model = null;
+    }
+  } else if (type === "tool") {
+    const a = data.args || {};
+    if (data.name === "seed_search") {
+      const n = (a.queries || []).length;
+      actEnd(ACT.open.seed, "done", `${n} search${n === 1 ? "" : "es"} → kept the best pages`, a.pages || []);
+    } else if (data.name === "search_pages") {
+      const pages = [...String(data.result || "").matchAll(/\[page (\d+)/g)].map(m => Number(m[1]));
+      actAdd(data.agent, `Searched the paper for “${a.query}”`, {tool:"search_pages", detail: pages.length ? "→" : "no matching pages", pages});
+    } else if (data.name === "read_page") {
+      const bad = String(data.result || "").startsWith("error:");
+      actAdd(data.agent, bad ? `Tried to open page ${a.page}` : `Opened page ${a.page} to read it in full`,
+        {tool:"read_page", state: bad ? "warn" : "done", detail: bad ? data.result : "", pages: bad ? [] : [a.page]});
+    } else if (data.name === "review") {
+      const v = /verdict=(\w+)/.exec(data.result || ""), ok = v && v[1] === "ok";
+      actAdd("Critic", ok ? "Critic found no problems in the recipe" : "Critic flagged fields; the extractor revised them",
+        {tool:"review", state: ok ? "done" : "warn", detail: data.result});
+    } else if (data.name === "model_retry") {
+      actAdd(data.agent, "The model provider was busy, so the call was retried", {tool:"model_retry", state:"warn", detail:data.result});
+    } else actAdd(data.agent || "Extractor", data.name, {tool:data.name, detail: typeof data.result === "string" ? data.result.slice(0, 160) : ""});
+  }
+}
+$("liveToggle").onclick = () => setLive(!$("live").classList.contains("collapsed"));
+const openAbout = () => { $("about").classList.add("on"); $("aboutBg").classList.add("on"); $("aboutClose").focus(); };
+const closeAbout = () => { $("about").classList.remove("on"); $("aboutBg").classList.remove("on"); };
+$("aboutBtn").onclick = openAbout; $("heroAbout").onclick = openAbout;
+$("aboutClose").onclick = closeAbout; $("aboutBg").onclick = closeAbout;
+addEventListener("keydown", e => { if (e.key === "Escape") closeAbout(); });
+
+/* ---------- history (this browser only) ---------- */
+const HIST_KEY = "factorrepro.history.v1", HIST_MAX = 15;
+function histLoad() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch (e) { return []; } }
+function histStore(list) {
+  for (let n = list.length; n >= 0; n--) {
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, n))); return true; }
+    catch (e) { if (n === 0) return false; }   // storage full: drop the oldest runs and try again
+  }
+  return false;
+}
+function histLabel(h) {
+  if (h.run && h.run.label) return h.run.label;
+  if (h.run && h.run.status === "cancelled") return "D";
+  if (h.plan && h.plan.status === "approximate") return "?";
+  if (h.plan || h.spec) return "D";
+  return "…";
+}
+function histSave(approval) {
+  if (!S.paper || !S.spec || !S.histId) return;
+  try {
+    const list = histLoad().filter(h => h.id !== S.histId);
+    const t0 = ACT.t0;
+    list.unshift({ id: S.histId, saved: new Date().toISOString(), paper: S.paper, goal: S.goalUsed || $("goal").value.trim(),
+      start: $("start").value.trim(), end: $("end").value.trim(), critic: $("critic").checked,
+      reading: S.reading, spec: S.spec, edited: [...S.edited], plan: S.plan, run: S.run,
+      approval: approval === undefined ? (histLoad().find(h => h.id === S.histId) || {}).approval || null : approval,
+      activity: ACT.rows.filter(r => r.sec || r.state !== "run").map(r => r.sec ? r :
+        ({...r, t: r.t - t0, end: r.end === null ? null : r.end - t0})) });
+    histStore(list.slice(0, HIST_MAX));
+  } catch (e) { /* history is a convenience: never break a run over it */ }
+  renderHistory();
+}
+function renderHistory() {
+  const list = histLoad(), ul = $("hist");
+  $("histClear").style.display = list.length ? "" : "none";
+  if (!list.length) { ul.replaceChildren(el("li", {class:"hist-empty", style:"border:0;cursor:default;display:block;padding:0", text:"No runs yet."})); return; }
+  const fmt = iso => { const d = new Date(iso); return d.toLocaleDateString(undefined, {month:"short", day:"numeric"}) + " " +
+    d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}); };
+  ul.replaceChildren(...list.map(h => {
+    const L = histLabel(h), lc = L === "?" ? "lab-C" : "lab-" + L;
+    return el("li", {class: h.id === S.histId ? "cur" : "", title: `${h.paper.source_name}\n${h.goal}`, onclick: () => histRestore(h.id)},
+      el("div", {class:"L " + lc, text:L}),
+      el("div", {style:"min-width:0"}, el("div", {class:"t", text: h.goal}),
+        el("div", {class:"s", text: `${h.paper.title || h.paper.source_name} · ${fmt(h.saved)}`})),
+      el("button", {class:"del", title:"Remove from history", "aria-label":"Remove from history", text:"×",
+        onclick: ev => { ev.stopPropagation(); histStore(histLoad().filter(x => x.id !== h.id)); renderHistory(); }}));
+  }));
+}
+function histRestore(id) {
+  if ($("readBtn").disabled && S.phase) return;          // a run is in progress
+  const h = histLoad().find(x => x.id === id); if (!h) return;
+  $("bundled").value = "";
+  setPaper(h.paper);
+  $("goal").value = h.goal; $("start").value = h.start || ""; $("end").value = h.end || ""; $("critic").checked = h.critic !== false;
+  Object.assign(S, {reading: h.reading, spec: h.spec, edited: new Set(h.edited || []), plan: h.plan, run: h.run,
+    goalUsed: h.goal, histId: h.id, phase: null, liveRead: null});
+  ACT.t0 = performance.now(); ACT.open = {};
+  ACT.rows = (h.activity || []).map(r => r.sec ? r : {...r, t: r.t + ACT.t0, end: r.end === null ? null : r.end + ACT.t0});
+  $("live").classList.toggle("on", ACT.rows.length > 0); renderFeed();
+  if (S.spec) {
+    renderSpec((S.plan && S.plan.missing) || []);
+    $("s1body").prepend(el("div", {class:"restored", text:`Saved run from ${new Date(h.saved).toLocaleString()}. Nothing was recomputed; press “Read paper” to run it again.`}));
+  }
+  if (S.plan) renderPlan();
+  if (S.run) renderRun();
+  const row = $("approveRow");
+  if (row && h.approval) row.replaceChildren(el("span", {class:"badge " + (h.approval === "cancel" ? "b-mute" : "b-warn"),
+    text: h.approval === "cancel" ? "Cancelled" : "Approved · ran as approximation"}));
+  renderTrace(); renderSummary(); setButtons(); renderHistory();
+  setResultLayout(!!(S.run && S.run.payload));
+  if (innerWidth < 900) $("summary").scrollIntoView({behavior:"smooth", block:"start"});
+}
+$("histClear").onclick = () => { histStore([]); renderHistory(); };
+
 /* ---------- step 1: read ---------- */
 const READ_STAGE = {
   extract:"Finding and reading evidence",
@@ -644,20 +1001,29 @@ function renderReadProgress() {
 
 $("readBtn").onclick = async () => {
   resetFrom(1);
+  S.histId = "run-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   S.liveRead = {stage:"extract", calls:[], stopped:false};
   S.phase = "read"; S.goalUsed = $("goal").value.trim(); renderSummary();
   if (innerWidth < 900) $("summary").scrollIntoView({behavior:"smooth", block:"start"});
   busy("Reading the paper (extractor" + ($("critic").checked ? " + critic" : "") + ")…");
   renderReadProgress(); renderTrace();
+  actReset();
   try {
     const r = await streamRead({paper_id: S.paper.paper_id, goal: S.goalUsed, use_critic: $("critic").checked}, (type, data) => {
+      onReadEvent(type, data);
+      if (type === "model") return;
       if (type === "phase") S.liveRead.stage = data.name;
       else if (type === "tool") S.liveRead.calls.push(data);
       renderSummary(); renderReadProgress(); renderTrace();
     });
     S.reading = r; S.spec = r.spec; S.liveRead = null; S.phase = null; busy(null); renderSummary();
+    actEnd(ACT.open.verify, "done");
+    const nFound = FIELDS.filter(f => r.spec[f].status !== "unknown").length;
+    actAdd("Checker", `Recipe ready: ${nFound} of ${FIELDS.length} fields found, each with a page quote`, {state: nFound ? "done" : "warn",
+      detail: nFound ? "" : "nothing matching the goal was found in this paper"});
     renderSpec(); renderTrace();
   } catch (e) {
+    actFinishOpen("fail", e.message || "stopped");
     if (S.liveRead) {
       S.liveRead.stopped = true;
       renderReadProgress(); renderTrace();
@@ -799,11 +1165,23 @@ async function doPlan() {
   resetFrom(2);
   S.phase = "plan"; renderSummary();
   busy("Matching against the data…");
+  if (!ACT.t0) actReset();
+  actSection("Step 2 · Matching the recipe to the data");
+  const prow = actAdd("Compiler", "Comparing the recipe with every dataset that could build this factor", {state:"run", tool:"plan_execution"});
   try {
     S.plan = await api("/api/plan", {paper_id: S.paper.paper_id, spec: S.spec, ...window_()});
+    const P = S.plan, nd = (P.differences || []).length, nc = (P.candidates || []).length;
+    actEnd(prow, P.status === "exact" ? "done" : P.status === "approximate" ? "warn" : P.status === "unsupported" ? "fail" : "warn",
+      `${nc} dataset${nc === 1 ? "" : "s"} checked → ` + ({exact:`exact match: ${P.execution && P.execution.preset_id}`,
+        approximate:`closest is ${P.execution && P.execution.preset_id}, ${nd} difference${nd === 1 ? "" : "s"}`,
+        needs_information:"the paper leaves out: " + (P.missing || []).map(m => FIELD_LABEL[m] || m).join(", "),
+        unsupported:"no dataset can build it"}[P.status] || P.status));
+    if (P.status === "approximate") ACT.open.wait = actAdd("You", "Waiting for you to approve or cancel the differences (Plan, step 2)", {state:"wait"});
+    if (P.status === "needs_information") actAdd("You", "Fill in the missing field in the table (edit) and the match runs again", {state:"wait"});
     S.phase = null; busy(null); renderPlan(); renderSpec(S.plan.missing || []); renderSummary(); renderTrace();
     if (S.plan.status === "exact") await doRun(null);
-  } catch (e) { fail(e); }
+    else histSave();
+  } catch (e) { actEnd(prow, "fail", e.message); fail(e); }
 }
 
 function renderPlan() {
@@ -857,14 +1235,36 @@ async function doRun(approval) {
   resetFrom(3);
   S.phase = approval === "cancel" ? null : "run"; renderSummary();
   busy(approval === "cancel" ? "Cancelling…" : "Computing and checking against the reference…");
+  if (ACT.open.wait) { actEnd(ACT.open.wait, approval === "cancel" ? "fail" : "done", approval === "cancel" ? "you cancelled" : "you approved"); ACT.open.wait = null; }
+  let rrow = null;
+  if (approval !== "cancel") {
+    actSection("Step 3 · Rebuilding and checking");
+    rrow = actAdd("Engine", "Computing monthly long-short returns from the frozen Ken French portfolios, then comparing them with the official series",
+      {state:"run", tool:"compute_long_short"});
+  }
   try {
     S.run = await api("/api/run", {paper_id: S.paper.paper_id, goal: $("goal").value.trim(), spec: S.spec,
       approval, use_critic: $("critic").checked, ...window_()});
+    const R = S.run, pay = R.payload;
+    if (rrow) {
+      if (pay) {
+        const ref = pay.reference, m = pay.metrics;
+        actEnd(rrow, "done", `${m.n_months} months, ${m.start} to ${m.end}`);
+        actAdd("Engine", ref && ref.n_overlap ? (ref.passed ? `Matches the official ${ref.reference_column} series: largest monthly gap ${(ref.max_abs_error*100).toFixed(1)} bp` :
+            `Differs from the official ${ref.reference_column} series by up to ${(ref.max_abs_error*100).toFixed(1)} bp`) : "No official series exists for this construction, so the check is skipped",
+          {tool:"compare_reference", state: ref && ref.n_overlap && !ref.passed ? "warn" : "done"});
+        if (pay.analysis) actAdd("Engine", "Ran the same recipe over all available years and against CAPM / FF5 + momentum", {tool:"analyze"});
+        actAdd("Engine", `Result: label ${R.label} · ${LABEL_TEXT[R.label] || ""}`, {state: R.label === "A" || R.label === "B" ? "done" : "warn"});
+      } else actEnd(rrow, R.status === "failed" ? "fail" : "warn", R.error || R.status);
+    }
     S.phase = null; busy(null); renderRun(); renderTrace(); renderSummary();
+    setResultLayout(!!(S.run && S.run.payload));
+    if (S.run && S.run.payload) $("summary").scrollIntoView({behavior:"smooth", block:"start"});
     const row = $("approveRow");
     if (row && approval) row.replaceChildren(el("span", {class:"badge " + (approval === "cancel" ? "b-mute" : "b-warn"),
       text: approval === "cancel" ? "Cancelled" : "Approved · ran as approximation"}));
-  } catch (e) { fail(e); }
+    histSave(approval || null);
+  } catch (e) { actEnd(rrow, "fail", e.message); fail(e); }
 }
 
 function renderRun() {
@@ -1029,18 +1429,17 @@ function renderStill(a) {
 let resizeT = null;
 addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (S.run && S.run.payload) { drawChart(S.run.payload.series); drawErrs(S.run.payload.series, S.run.payload.reference); } }, 150); });
 
-/* ---------- step 4: trace ---------- */
+/* ---------- raw trace (inside the activity panel) ---------- */
 function renderTrace() {
   const calls = [...(S.liveRead ? S.liveRead.calls : (S.reading && S.reading.tool_calls) || [])];
   if (S.plan) calls.push({agent:"Compiler", name:"plan_execution", args: window_(),
     result: `${S.plan.status}; ${(S.plan.differences||[]).length} differences; ${(S.plan.candidates||[]).length} datasets checked`});
   if (S.run) (S.run.tool_calls || []).filter(t => t.agent === "Engine").forEach(t => calls.push(t));
-  const badge = $("s4badge");
-  badge.replaceChildren();
-  if (S.liveRead) badge.append(el("span", {class:"badge " + (S.liveRead.stopped ? "b-warn" : "b-info"),
-    text:S.liveRead.stopped ? "Reading stopped" : "Live"}));
-  if (!calls.length && !S.liveRead) return;
-  const body = open("s4");
+  const host = $("liveRaw"), wasOpen = !!(host.querySelector("details") || {}).open;
+  host.replaceChildren();
+  if (!calls.length) return;
+  const body = el("details", {class:"raw"}, el("summary", {text:"Raw tool calls with arguments, timings and token usage"}));
+  body.open = wasOpen; host.append(body);
   const rt = (S.reading && S.reading.timings) || {}, ut = (S.run && S.run.timings) || {};
   const tm = Object.assign({}, rt, ut);
   // Reading (/api/extract) and computing (/api/run) are separate requests, each with its own clock:
@@ -1054,7 +1453,6 @@ function renderTrace() {
   Object.entries(tm).forEach(([k,v]) => tl.append(el("span", {class:"badge b-mute", text:`${k} ${Number(v).toFixed(1)}s`})));
   if (llm.length) tl.append(el("span", {class:"badge b-info", text:`${llm.length} model calls` + (tok[0] ? ` · ${tok[0].toLocaleString()} in / ${tok[1].toLocaleString()} out tokens` : "")}));
   if (tl.childElementCount) body.append(tl);
-  if (!calls.length) body.append(el("p", {class:"muted", text:S.liveRead.stopped ? "No tool calls were recorded." : "Waiting for the first tool call…"}));
   const tr = el("div", {class:"trace"});
   calls.forEach(c => tr.append(el("div", {class:"call"},
     el("div", {class:"h"}, el("span", {class:"ag " + c.agent, text:c.agent}), el("span", {class:"nm", text:c.name})),
@@ -1094,6 +1492,7 @@ $("prevPg").onclick = () => S.page && S.page.page > 1 && showPage(S.page.page - 
 $("nextPg").onclick = () => S.page && S.page.page < S.paper.n_pages && showPage(S.page.page + 1, null);
 
 loadPapers();
+renderHistory();
 </script>
 </body>
 </html>
