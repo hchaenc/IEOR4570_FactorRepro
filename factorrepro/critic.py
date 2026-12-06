@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from factorrepro import extractor
 from factorrepro.llm import LLM
 from factorrepro.research_spec import SPEC_FIELDS, ResearchSpec, diff_specs
-from factorrepro.retrieval import FAMILY_QUERIES, PaperDocument, gather_context, verify_quote
+from factorrepro.retrieval import FAMILY_QUERIES, PaperDocument, gather_context, goal_families, verify_quote
 from factorrepro.tools import page_block
 
 FOCUS = ("direction", "long_leg", "short_leg", "formation_start_lag", "formation_end_lag",
@@ -97,7 +97,23 @@ def rule_checks(spec: ResearchSpec, evidence_problems: list[dict] | None = None)
                        "problem": f"window starts at t-{s} but ends at t-{e}; start lag must be >= end lag"})
     if v.get("sample_start") and v.get("sample_end") and v["sample_start"] > v["sample_end"]:
         issues.append({"field": "sample_end", "source": "rule", "problem": "sample ends before it starts"})
-    if v.get("factor_family") == "momentum":
+    fam = v.get("factor_family")
+    named = goal_families(spec.user_goal or "")
+    if fam and fam != "unknown" and len(named) == 1 and fam != named[0]:
+        issues.append({"field": "factor_family", "source": "rule",
+                       "problem": f"the user's goal asks for {named[0]} but the form says {fam}; describe the "
+                                  f"factor the goal names (papers often build several factors side by side)"})
+    # Short- vs long-term reversal is decided by the ranking window; a window that contradicts the family
+    # usually means the windows of two factors listed together ("respectively") were swapped.
+    if fam == "short_term_reversal" and s is not None and s > 3:
+        issues.append({"field": "formation_start_lag", "source": "rule",
+                       "problem": f"short-term reversal with a ranking window starting at t-{s}; check which "
+                                  f"window the paper gives for THIS factor"})
+    if fam == "long_term_reversal" and s is not None and s < 13:
+        issues.append({"field": "formation_start_lag", "source": "rule",
+                       "problem": f"long-term reversal with a ranking window starting at t-{s}; check which "
+                                  f"window the paper gives for THIS factor (e.g. prior (13-60) -> start 60, end 13)"})
+    if fam == "momentum":
         for f in ("formation_start_lag", "formation_end_lag"):
             if v.get(f) is None:
                 issues.append({"field": f, "source": "rule",

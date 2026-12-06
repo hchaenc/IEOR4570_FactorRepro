@@ -66,6 +66,38 @@ class StepTimer:
 
 # ------------------------------------------------------------------ B: read the paper
 
+class _ReportingLLM:
+    """Passes each call to the real model and reports when it starts and ends, so the UI can show that the
+    model is working (a model call is the longest silent part of reading a paper). Nothing else changes."""
+
+    def __init__(self, llm: LLM, on_progress: Callable[[str, dict], None]) -> None:
+        object.__setattr__(self, "_llm", llm)
+        object.__setattr__(self, "_on", on_progress)
+
+    def __getattr__(self, name: str):
+        return getattr(self._llm, name)
+
+    def __setattr__(self, name: str, value) -> None:
+        setattr(self._llm, name, value)
+
+    def json(self, system: str, user: str, purpose: str) -> dict:
+        self._on("model", {"purpose": purpose, "state": "start"})
+        t0, ok = time.monotonic(), False
+        try:
+            out = self._llm.json(system, user, purpose)
+            ok = True
+            return out
+        finally:
+            info = {"purpose": purpose, "state": "done", "ok": ok, "seconds": round(time.monotonic() - t0, 2)}
+            calls = getattr(self._llm, "calls", None)
+            if ok and calls:
+                last = calls[-1]
+                for k in ("input_tokens", "output_tokens", "attempts"):
+                    if getattr(last, k, None) is not None:
+                        info[k] = getattr(last, k)
+            self._on("model", info)
+
+
 def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM | None = None,
                timer: StepTimer | None = None,
                on_progress: Callable[[str, dict], None] | None = None) -> dict:
@@ -73,11 +105,12 @@ def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM 
     timer = timer or StepTimer()
     if hasattr(llm, "deadline"):
         llm.deadline = timer.deadline  # model retries/backoff never run past the time budget
+    model = _ReportingLLM(llm, on_progress) if on_progress else llm
     timer.check("extract")
     t0 = time.monotonic()
     if on_progress:
         on_progress("phase", {"name": "extract"})
-    ext = extractor.extract(doc, goal, llm, deadline=timer.deadline - 60,
+    ext = extractor.extract(doc, goal, model, deadline=timer.deadline - 60,
                             on_tool=(lambda call: on_progress("tool", call)) if on_progress else None)
     timer.done("extract", t0)
     critic_report = None
@@ -86,7 +119,7 @@ def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM 
         t0 = time.monotonic()
         if on_progress:
             on_progress("phase", {"name": "critic"})
-        critic_report = critic_mod.review(doc, goal, ext, llm)
+        critic_report = critic_mod.review(doc, goal, ext, model)
         spec = critic_report.spec_after
         timer.done("critic", t0)
     else:
@@ -99,7 +132,8 @@ def read_paper(doc: PaperDocument, goal: str, use_critic: bool = True, llm: LLM 
     if critic_report:
         tool_calls.append({"agent": "Critic", "name": "review", "args": {"pages": critic_report.pages_checked},
                            "result": f"verdict={critic_report.verdict}; accepted issues="
-                                     f"{len(critic_report.accepted_issues)}; changes={len(critic_report.changes)}"
+                                     f"{len(critic_report.accepted_issues)}; automatic checks="
+                                     f"{len(critic_report.rule_issues)}; changes={len(critic_report.changes)}"
                                      + (f"; kept after revision: {', '.join(critic_report.kept_fields)}"
                                         if critic_report.kept_fields else "")})
         if on_progress:

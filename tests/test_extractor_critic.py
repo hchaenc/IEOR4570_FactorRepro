@@ -165,6 +165,43 @@ def test_rule_checks_window_and_momentum_without_window():
     assert any(p["field"] == "formation_end_lag" for p in critic.rule_checks(s))
 
 
+def _reversal_spec(goal: str, family: str, start: int, end: int) -> ResearchSpec:
+    ev = {"status": "stated", "evidence": [{"page": 1, "quote": "abc"}]}
+    return ResearchSpec.model_validate({
+        "paper_id": "p", "user_goal": goal,
+        "factor_family": {"value": family, **ev},
+        "formation_start_lag": {"value": start, **ev}, "formation_end_lag": {"value": end, **ev}})
+
+
+def test_rule_checks_family_must_match_goal():
+    # a paper that builds ST-Rev, LT-Rev and Mom side by side; the goal asks for LT-Rev
+    probs = critic.rule_checks(_reversal_spec("Rebuild the long-term reversal factor", "short_term_reversal", 1, 1))
+    assert any(p["field"] == "factor_family" and "long_term_reversal" in p["problem"] for p in probs)
+    ok = critic.rule_checks(_reversal_spec("Rebuild the long-term reversal factor", "long_term_reversal", 60, 13))
+    assert ok == []
+    # a goal naming no family (or several) gives no family issue
+    assert not any(p["field"] == "factor_family"
+                   for p in critic.rule_checks(_reversal_spec("rebuild it", "short_term_reversal", 1, 1)))
+
+
+def test_rule_checks_reversal_window_contradicts_family():
+    lt = critic.rule_checks(_reversal_spec("Rebuild the long-term reversal factor", "long_term_reversal", 1, 1))
+    assert any(p["field"] == "formation_start_lag" for p in lt)
+    st = critic.rule_checks(_reversal_spec("Rebuild the short-term reversal factor", "short_term_reversal", 60, 13))
+    assert any(p["field"] == "formation_start_lag" for p in st)
+
+
+def test_detect_counts_shared_noun_for_both_reversals():
+    from factorrepro.detect import detect_factors
+    from factorrepro.retrieval import PaperDocument
+    text = ("Long-term, and short-term reversal factor is the average return on the two low prior return "
+            "portfolios. The long-term reversal factor forecasts returns. The long-term reversal factor and "
+            "the short-term reversal factor. Short-term reversal is weak; long-term reversal is not.")
+    doc = PaperDocument(paper_id="x" * 16, source_name="x.pdf", title="x", pages=[text])
+    got = {d["family"]: d["score"] for d in detect_factors(doc)}
+    assert got["long_term_reversal"] == 4 and got["short_term_reversal"] == 3
+
+
 def test_critic_issue_kept_by_revision_is_reported(paper):
     # Critic flags weighting with a real quote; the revision keeps the original value. The report must say
     # which flagged field was kept instead of only "accepted issues=1; changes=0".

@@ -23,18 +23,40 @@ FAMILIES: dict[str, tuple[str, str, list[str]]] = {
     "momentum": ("Momentum", "Rebuild the momentum strategy",
                  ["momentum", "relative strength", "winners minus losers", "wml", "umd"]),
     "size": ("Size (SMB)", "Rebuild the SMB size factor",
-             ["smb", "small minus big", "size effect", "market equity", "firm size"]),
+             ["smb", "small minus big", "size effect", "size premium", "small-firm effect", "small firm effect"]),
     "profitability": ("Profitability (RMW)", "Rebuild the profitability factor RMW",
                       ["operating profitability", "profitability", "rmw", "robust minus weak"]),
     "investment": ("Investment (CMA)", "Rebuild the investment factor CMA",
                    ["asset growth", "investment factor", "cma", "conservative minus aggressive"]),
     "short_term_reversal": ("Short-term reversal (ST_Rev)", "Rebuild the short-term reversal factor",
-                            ["short-term reversal", "short term reversal", "st-rev", "st_rev", "strev"]),
+                            ["short-term reversal", "short term reversal", "st-rev", "st_rev", "strev",
+                             "short-term and long-term reversal", "short-term, and long-term reversal",
+                             "short- and long-term reversal"]),
     "long_term_reversal": ("Long-term reversal (LT_Rev)", "Rebuild the long-term reversal factor",
-                           ["long-term reversal", "long term reversal", "lt-rev", "lt_rev", "ltrev"]),
+                           ["long-term reversal", "long term reversal", "lt-rev", "lt_rev", "ltrev",
+                            # "long-term, and short-term reversal factor": the noun is shared
+                            "long-term and short-term reversal", "long-term, and short-term reversal",
+                            "long-term, short-term reversal", "long- and short-term reversal"]),
+    "accruals": ("Accruals", "Rebuild the accruals anomaly (low minus high accruals)",
+                 ["accruals", "accrual anomaly", "accrual component", "operating accruals"]),
+    "net_issuance": ("Net share issues", "Rebuild the net share issuance anomaly",
+                     ["net share issues", "net stock issues", "share issuance", "net issuance", "equity issuance",
+                      "share repurchases"]),
+    "low_beta": ("Low beta", "Rebuild the low-beta anomaly (low minus high beta)",
+                 ["betting against beta", "low-beta", "low beta", "high-beta", "bab factor", "beta anomaly"]),
+    "low_volatility": ("Low volatility", "Rebuild the low-volatility anomaly",
+                       ["low volatility", "low-volatility", "total volatility", "volatility anomaly", "return variance"]),
+    "idiosyncratic_volatility": ("Idiosyncratic volatility", "Rebuild the idiosyncratic volatility anomaly",
+                                 ["idiosyncratic volatility", "idiosyncratic risk", "residual variance",
+                                  "residual volatility"]),
+    "earnings_yield": ("Earnings yield (E/P)", "Rebuild the earnings-to-price (E/P) effect",
+                       ["earnings yield", "earnings-to-price", "earnings/price", "e/p", "price-earnings",
+                        "price/earnings", "p/e ratio", "p/e ratios"]),
 }
 # families the compiler can match to data (factorrepro/bridge.py FAMILY_TO_METHOD)
-SUPPORTED = {"value", "momentum", "profitability", "investment", "short_term_reversal", "long_term_reversal"}
+SUPPORTED = {"value", "momentum", "profitability", "investment", "short_term_reversal", "long_term_reversal",
+             "size", "accruals", "net_issuance", "low_beta", "low_volatility", "idiosyncratic_volatility",
+             "earnings_yield"}
 
 MIN_SCORE = 3          # fewer mentions than this is noise (a citation, a passing remark)
 MIN_SHARE_OF_TOP = 0.25  # keep a runner-up only if it is a real topic of the paper too

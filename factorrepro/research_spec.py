@@ -23,7 +23,8 @@ Status = Literal["stated", "inferred", "unknown"]
 # ---- vocabularies C matches against (keep aligned with registry/datasets.yaml) ----
 FACTOR_FAMILIES = (
     "value", "momentum", "profitability", "investment", "size",
-    "short_term_reversal", "long_term_reversal", "market", "other",
+    "short_term_reversal", "long_term_reversal", "accruals", "net_issuance", "low_beta", "low_volatility",
+    "idiosyncratic_volatility", "earnings_yield", "market", "other",
 )
 FREQUENCIES = ("monthly", "daily", "weekly", "quarterly", "annual", "other")
 WEIGHTINGS = ("value", "equal", "other")
@@ -31,7 +32,7 @@ DIRECTIONS = ("high_minus_low", "low_minus_high")
 MARKETS = ("us", "developed", "international", "emerging", "other")
 SORT_VARIABLES = (
     "size", "book_to_market", "prior_return", "profitability", "investment",
-    "volatility", "accruals", "net_issuance", "other",
+    "volatility", "idiosyncratic_volatility", "accruals", "net_issuance", "beta", "earnings_to_price", "other",
 )
 
 # Fields the extractor must fill and the critic checks, in display order.

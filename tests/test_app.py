@@ -86,11 +86,16 @@ def test_extract_stream_reports_tools_before_final_spec(client, monkeypatch):
         assert response.status_code == 200
         events = [json.loads(line) for line in response.iter_lines()]
 
-    assert [event["type"] for event in events] == ["phase", "tool", "tool", "phase", "tool", "result"]
+    assert [event["type"] for event in events] == ["phase", "tool", "model", "model", "tool", "model", "model",
+                                                   "phase", "model", "model", "tool", "result"]
     assert events[0]["data"]["name"] == "extract"
     tools = [event["data"] for event in events if event["type"] == "tool"]
     assert [tool["name"] for tool in tools] == ["seed_search", "read_page", "review"]
-    assert events[3]["data"]["name"] == "critic"
+    assert events[7]["data"]["name"] == "critic"
+    models = [event["data"] for event in events if event["type"] == "model"]
+    assert [(m["purpose"], m["state"]) for m in models] == [("extract", "start"), ("extract", "done")] * 2 + [
+        ("critic", "start"), ("critic", "done")]
+    assert all(m["ok"] and m["seconds"] >= 0 for m in models if m["state"] == "done")
     assert events[-1]["data"]["tool_calls"] == tools
     assert events[-1]["data"]["spec"]["factor_family"]["value"] == "momentum"
 
@@ -101,7 +106,8 @@ def test_extract_stream_reports_model_failure_after_tools(client, monkeypatch):
     pid = _upload(client).json()["paper_id"]
     response = client.post("/api/extract/stream", json={"paper_id": pid, "goal": "momentum factor"})
     events = [json.loads(line) for line in response.iter_lines()]
-    assert [event["type"] for event in events] == ["phase", "tool", "error"]
+    assert [event["type"] for event in events] == ["phase", "tool", "model", "model", "error"]
+    assert events[3]["data"]["ok"] is False
     assert "provider unavailable" in events[-1]["data"]["message"]
 
 
