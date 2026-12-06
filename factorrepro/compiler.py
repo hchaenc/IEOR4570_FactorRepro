@@ -12,6 +12,7 @@ Hard rules:
 from __future__ import annotations
 
 import fnmatch
+import re
 from enum import Enum
 from typing import Any, Optional
 
@@ -21,6 +22,7 @@ from factorrepro.schemas import (
     Construction,
     DataCapability,
     DateRange,
+    DiffItem,
     DiffReport,
     DiffSeverity,
     ExecutionSpec,
@@ -189,14 +191,46 @@ _SEVERITY = {DiffSeverity.FATAL: "blocking", DiffSeverity.CONFIRMABLE: "approxim
              DiffSeverity.INFORMATIONAL: "unverified"}
 
 
+# registry/datasets.yaml documents this universe for every current portfolio dataset.
+_PORTFOLIO_MARKET = "us"
+
+
+def _market_differences(market: str | None) -> list[DiffItem]:
+    if market == _PORTFOLIO_MARKET:
+        return []
+    if market is None:
+        return [DiffItem(
+            field="market_universe", spec_value=None, data_value=_PORTFOLIO_MARKET,
+            severity=DiffSeverity.INFORMATIONAL,
+            evidence="The paper's market is unknown. The portfolio data covers U.S. stocks.",
+        )]
+    return [DiffItem(
+        field="market_universe", spec_value=market, data_value=_PORTFOLIO_MARKET,
+        severity=DiffSeverity.FATAL, evidence="The portfolio data covers U.S. stocks only.",
+    )]
+
+
+_REQUESTED_MONTH = re.compile(r"(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])")
+
+
+def requested_window_issue(start: str | None, end: str | None) -> DiffItem | None:
+    for label, month in (("Start", start), ("End", end)):
+        if month and _REQUESTED_MONTH.fullmatch(month) is None:
+            return DiffItem(field="sample_window", spec_value=[start, end], data_value=None,
+                            severity=DiffSeverity.FATAL,
+                            evidence=f"{label} month {month!r} must be a valid YYYY-MM month.")
+    if start and end and start > end:
+        return DiffItem(field="sample_window", spec_value=[start, end], data_value=None,
+                        severity=DiffSeverity.FATAL, evidence="Start month is after end month.")
+    return None
+
+
 def sample_window(spec: ResearchSpec, cap: DataCapability, start: Optional[str] = None,
                   end: Optional[str] = None) -> tuple[Optional[DateRange], list]:
     """Months to run: the user's override, else the paper's sample, clipped to the data.
 
     Clipping is a confirmable difference (the paper's own window cannot be run in full); an unstated
     sample is informational (all available months are used and the report says so)."""
-    from factorrepro.schemas import DiffItem
-
     want_s, want_e = start or spec.sample_start, end or spec.sample_end
     diffs = []
     if want_s is None or want_e is None:
@@ -240,6 +274,11 @@ def _with_extra_diffs(report: DiffReport, extra: list) -> DiffReport:
                                      "can_execute_without_confirmation": verdict == Verdict.EXACT})
 
 
+def _plan_difference(diff: DiffItem) -> dict:
+    return {"field": diff.field, "paper": _jsonable(diff.spec_value), "data": _jsonable(diff.data_value),
+            "severity": _SEVERITY[diff.severity], "detail": diff.evidence}
+
+
 def _explain(verdict: Verdict, report: DiffReport, preset_id: Optional[str]) -> str:
     if verdict == Verdict.EXACT:
         return f"Matches {preset_id} on every checked field."
@@ -262,13 +301,16 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
     (c_verdict, label_target, candidates, execution_spec) for the report and the evals."""
     from factorrepro import bridge
     from factorrepro.compatibility import _unknown_required, check_compatibility, load_rules
-    from factorrepro.engine import capability
+    from factorrepro.engine import capability, constructions
 
     rules = rules or load_rules()
     c_spec, notes = bridge.to_c_spec(spec)
     base = {"interim": False, "missing": [], "differences": [], "execution": None,
             "requires_confirmation": False, "notes": notes, "candidates": [], "execution_spec": None,
             "label_target": "D"}
+    if issue := requested_window_issue(start, end):
+        return dict(base, status="unsupported", c_verdict=Verdict.NOT_FEASIBLE.value,
+                    differences=[_plan_difference(issue)], explanation=issue.evidence)
     method = c_spec.target_method.value
     if spec.factor_family.value is None:
         return dict(base, status="needs_information", c_verdict=Verdict.NEEDS_INFO.value, missing=["factor_family"],
@@ -279,12 +321,24 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
                     explanation=f"No construction for factor family '{spec.factor_family.value}' "
                                 "in the current data library.")
 
+    market_diffs = _market_differences(c_spec.definition.market_universe)
+    paper_direction = c_spec.definition.direction
+    preset_defs = constructions.list_presets()
     checked = []
     for i, pid in enumerate(presets):
         cap = capability.preset_capability(pid)
         report = check_compatibility(c_spec, cap, rules)
         window, wdiffs = sample_window(c_spec, cap, start, end)
-        report = _with_extra_diffs(report, wdiffs)
+        extra_diffs = market_diffs + wdiffs
+        # SMB's custom legs buy the three small portfolios and sell the three big ones.
+        preset_direction = "low_minus_high" if pid == "smb_2x3" else preset_defs[pid].get("direction")
+        if paper_direction and preset_direction and paper_direction != preset_direction:
+            extra_diffs.append(DiffItem(
+                field="direction", spec_value=paper_direction, data_value=preset_direction,
+                severity=DiffSeverity.FATAL,
+                evidence="The available construction buys and sells the opposite legs.",
+            ))
+        report = _with_extra_diffs(report, extra_diffs)
         n_real = sum(d.severity != DiffSeverity.INFORMATIONAL for d in report.diffs)
         checked.append(((_RANK[report.verdict], n_real, i), pid, cap, report, window))
     _, pid, cap, report, window = min(checked, key=lambda c: c[0])
@@ -295,8 +349,7 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
                candidates=[{"preset_id": c[1], "dataset_id": c[2].dataset_id, "verdict": c[3].verdict.value,
                             "differences": sum(d.severity != DiffSeverity.INFORMATIONAL for d in c[3].diffs)}
                            for c in checked],
-               differences=[{"field": d.field, "paper": _jsonable(d.spec_value), "data": _jsonable(d.data_value),
-                             "severity": _SEVERITY[d.severity], "detail": d.evidence} for d in report.diffs])
+               differences=[_plan_difference(d) for d in report.diffs])
     if report.verdict == Verdict.NEEDS_INFO:
         out["missing"] = sorted({bridge.C_TO_B_FIELD.get(f, f) for f in _unknown_required(c_spec, rules)})
         return out
