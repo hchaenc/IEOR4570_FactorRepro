@@ -379,9 +379,14 @@ def run(doc: PaperDocument, goal: str, spec: dict | ResearchSpec | None = None, 
     out: dict[str, Any] = {"paper": doc.to_meta(), "tool_calls": []}
     try:
         if spec is None:
-            reading = read_paper(doc, goal, use_critic=use_critic, llm=llm, timer=timer)
-            out.update(reading)
-            spec_obj = ResearchSpec.model_validate(reading["spec"])
+            from factorrepro.compiler import requested_window_issue
+
+            if requested_window_issue(start, end):
+                spec_obj = ResearchSpec(paper_id=doc.paper_id, user_goal=goal)
+            else:
+                reading = read_paper(doc, goal, use_critic=use_critic, llm=llm, timer=timer)
+                out.update(reading)
+                spec_obj = ResearchSpec.model_validate(reading["spec"])
         else:
             spec_obj = spec if isinstance(spec, ResearchSpec) else ResearchSpec.model_validate(spec)
             if spec_obj.paper_id != doc.paper_id:

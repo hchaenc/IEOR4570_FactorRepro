@@ -12,6 +12,7 @@ Hard rules:
 from __future__ import annotations
 
 import fnmatch
+import re
 from enum import Enum
 from typing import Any, Optional
 
@@ -209,6 +210,21 @@ def _market_differences(market: str | None) -> list[DiffItem]:
     )]
 
 
+_REQUESTED_MONTH = re.compile(r"(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])")
+
+
+def requested_window_issue(start: str | None, end: str | None) -> DiffItem | None:
+    for label, month in (("Start", start), ("End", end)):
+        if month and _REQUESTED_MONTH.fullmatch(month) is None:
+            return DiffItem(field="sample_window", spec_value=[start, end], data_value=None,
+                            severity=DiffSeverity.FATAL,
+                            evidence=f"{label} month {month!r} must be a valid YYYY-MM month.")
+    if start and end and start > end:
+        return DiffItem(field="sample_window", spec_value=[start, end], data_value=None,
+                        severity=DiffSeverity.FATAL, evidence="Start month is after end month.")
+    return None
+
+
 def sample_window(spec: ResearchSpec, cap: DataCapability, start: Optional[str] = None,
                   end: Optional[str] = None) -> tuple[Optional[DateRange], list]:
     """Months to run: the user's override, else the paper's sample, clipped to the data.
@@ -258,6 +274,11 @@ def _with_extra_diffs(report: DiffReport, extra: list) -> DiffReport:
                                      "can_execute_without_confirmation": verdict == Verdict.EXACT})
 
 
+def _plan_difference(diff: DiffItem) -> dict:
+    return {"field": diff.field, "paper": _jsonable(diff.spec_value), "data": _jsonable(diff.data_value),
+            "severity": _SEVERITY[diff.severity], "detail": diff.evidence}
+
+
 def _explain(verdict: Verdict, report: DiffReport, preset_id: Optional[str]) -> str:
     if verdict == Verdict.EXACT:
         return f"Matches {preset_id} on every checked field."
@@ -287,6 +308,9 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
     base = {"interim": False, "missing": [], "differences": [], "execution": None,
             "requires_confirmation": False, "notes": notes, "candidates": [], "execution_spec": None,
             "label_target": "D"}
+    if issue := requested_window_issue(start, end):
+        return dict(base, status="unsupported", c_verdict=Verdict.NOT_FEASIBLE.value,
+                    differences=[_plan_difference(issue)], explanation=issue.evidence)
     method = c_spec.target_method.value
     if spec.factor_family.value is None:
         return dict(base, status="needs_information", c_verdict=Verdict.NEEDS_INFO.value, missing=["factor_family"],
@@ -325,8 +349,7 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
                candidates=[{"preset_id": c[1], "dataset_id": c[2].dataset_id, "verdict": c[3].verdict.value,
                             "differences": sum(d.severity != DiffSeverity.INFORMATIONAL for d in c[3].diffs)}
                            for c in checked],
-               differences=[{"field": d.field, "paper": _jsonable(d.spec_value), "data": _jsonable(d.data_value),
-                             "severity": _SEVERITY[d.severity], "detail": d.evidence} for d in report.diffs])
+               differences=[_plan_difference(d) for d in report.diffs])
     if report.verdict == Verdict.NEEDS_INFO:
         out["missing"] = sorted({bridge.C_TO_B_FIELD.get(f, f) for f in _unknown_required(c_spec, rules)})
         return out

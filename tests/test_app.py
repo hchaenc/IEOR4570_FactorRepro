@@ -72,6 +72,27 @@ def test_extract_then_approval_round_trip(client, monkeypatch):
     assert stale["status"] == "needs_confirmation"  # dates changed -> old approval invalid
 
 
+def test_invalid_dates_report_the_same_blocking_difference_in_plan_and_run(client, monkeypatch):
+    pid = _upload(client).json()["paper_id"]
+    spec = {"paper_id": pid, "user_goal": "rebuild", **momentum_fields()}
+    request = {"paper_id": pid, "spec": spec, "start": "2000-13"}
+    monkeypatch.setattr(orchestrator, "read_paper", lambda *_a, **_kw: pytest.fail("Unexpected paper extraction"))
+
+    response = client.post("/api/plan", json=request)
+    assert response.status_code == 200
+    plan = response.json()
+    assert plan["status"] == "unsupported" and plan["execution"] is None
+    (diff,) = plan["differences"]
+    assert (diff["field"], diff["severity"]) == ("sample_window", "blocking")
+
+    for run_spec in (spec, None):
+        response = client.post("/api/run", json={**request, "goal": "rebuild", "spec": run_spec})
+        assert response.status_code == 200
+        result = response.json()
+        assert result["status"] == "unsupported" and result["payload"] is None
+        assert result["plan"]["differences"] == [diff]
+
+
 def test_chat_without_paper_asks_for_one(client):
     r = client.post("/chat", json={"message": "momentum"}).json()
     assert r["status"] == "needs_information"

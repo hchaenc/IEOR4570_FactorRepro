@@ -223,6 +223,32 @@ def test_daily_or_unknown_family_never_compiles():
     assert plan_execution(b_spec(factor_family=field(None, "unknown")))["missing"] == ["factor_family"]
 
 
+@pytest.mark.parametrize("start,end,reason", [
+    ("2000-13", None, "Start month"),
+    (None, "2000-00", "End month"),
+    ("2000-1", None, "valid YYYY-MM"),
+    ("0000-01", None, "valid YYYY-MM"),
+    ("2000-02", "2000-01", "after end month"),
+])
+def test_invalid_requested_dates_block_the_plan(start, end, reason):
+    p = plan_execution(b_spec(**value_fields()), start=start, end=end)
+    assert p["status"] == "unsupported" and p["execution"] is None and p["execution_spec"] is None
+    (diff,) = p["differences"]
+    assert (diff["field"], diff["severity"], diff["paper"]) == ("sample_window", "blocking", [start, end])
+    assert reason in diff["detail"]
+
+
+@real
+def test_single_month_and_blank_overrides_keep_their_intended_windows():
+    spec = b_spec(**value_fields())
+    p = plan_execution(spec, start="1982-10", end="1982-10")
+    assert p["status"] == "exact"
+    assert (p["execution"]["start"], p["execution"]["end"]) == ("1982-10", "1982-10")
+    defaults = plan_execution(spec, start="", end="")
+    assert defaults["status"] == "exact"
+    assert (defaults["execution"]["start"], defaults["execution"]["end"]) == ("1963-07", "1991-12")
+
+
 # ---------- C's ExecutionSpec -> A's engine -> C's label ----------
 
 @real
