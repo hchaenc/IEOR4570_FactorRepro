@@ -21,6 +21,7 @@ from factorrepro.schemas import (
     Construction,
     DataCapability,
     DateRange,
+    DiffItem,
     DiffReport,
     DiffSeverity,
     ExecutionSpec,
@@ -189,14 +190,31 @@ _SEVERITY = {DiffSeverity.FATAL: "blocking", DiffSeverity.CONFIRMABLE: "approxim
              DiffSeverity.INFORMATIONAL: "unverified"}
 
 
+# registry/datasets.yaml documents this universe for every current portfolio dataset.
+_PORTFOLIO_MARKET = "us"
+
+
+def _market_differences(market: str | None) -> list[DiffItem]:
+    if market == _PORTFOLIO_MARKET:
+        return []
+    if market is None:
+        return [DiffItem(
+            field="market_universe", spec_value=None, data_value=_PORTFOLIO_MARKET,
+            severity=DiffSeverity.INFORMATIONAL,
+            evidence="The paper's market is unknown. The portfolio data covers U.S. stocks.",
+        )]
+    return [DiffItem(
+        field="market_universe", spec_value=market, data_value=_PORTFOLIO_MARKET,
+        severity=DiffSeverity.FATAL, evidence="The portfolio data covers U.S. stocks only.",
+    )]
+
+
 def sample_window(spec: ResearchSpec, cap: DataCapability, start: Optional[str] = None,
                   end: Optional[str] = None) -> tuple[Optional[DateRange], list]:
     """Months to run: the user's override, else the paper's sample, clipped to the data.
 
     Clipping is a confirmable difference (the paper's own window cannot be run in full); an unstated
     sample is informational (all available months are used and the report says so)."""
-    from factorrepro.schemas import DiffItem
-
     want_s, want_e = start or spec.sample_start, end or spec.sample_end
     diffs = []
     if want_s is None or want_e is None:
@@ -279,12 +297,13 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
                     explanation=f"No construction for factor family '{spec.factor_family.value}' "
                                 "in the current data library.")
 
+    market_diffs = _market_differences(c_spec.definition.market_universe)
     checked = []
     for i, pid in enumerate(presets):
         cap = capability.preset_capability(pid)
         report = check_compatibility(c_spec, cap, rules)
         window, wdiffs = sample_window(c_spec, cap, start, end)
-        report = _with_extra_diffs(report, wdiffs)
+        report = _with_extra_diffs(report, market_diffs + wdiffs)
         n_real = sum(d.severity != DiffSeverity.INFORMATIONAL for d in report.diffs)
         checked.append(((_RANK[report.verdict], n_real, i), pid, cap, report, window))
     _, pid, cap, report, window = min(checked, key=lambda c: c[0])

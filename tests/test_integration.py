@@ -137,6 +137,38 @@ def test_value_paper_is_exact_and_missing_breakpoints_asks_the_user():
 
 
 @real
+def test_us_hml_matches_the_official_series():
+    spec = b_spec(**dict(value_fields(), market=field("us", "stated", 2, "U.S. stocks")))
+    p = plan_execution(spec)
+    assert p["status"] == "exact" and p["execution"]["preset_id"] == "hml_2x3"
+    outcome, payload = run_execution_spec(ExecutionSpec.model_validate(p["execution_spec"]))
+    assert outcome.success and payload["validated"]
+
+
+@real
+@pytest.mark.parametrize("market,normalized", [
+    ("international", "international"), ("developed", "developed"), ("emerging", "emerging"),
+    ("other", "other"), ("Europe", "other"),
+])
+def test_non_us_hml_does_not_get_an_execution_plan(market, normalized):
+    spec = b_spec(**dict(value_fields(), market=field(market, "stated", 2, market)))
+    p = plan_execution(spec)
+    assert p["status"] == "unsupported" and p["execution"] is None and p["execution_spec"] is None
+    (diff,) = [d for d in p["differences"] if d["field"] == "market_universe"]
+    assert (diff["paper"], diff["data"], diff["severity"]) == (normalized, "us", "blocking")
+    assert "U.S. stocks only" in diff["detail"]
+
+
+@real
+def test_unknown_market_is_unverified_and_does_not_block_an_otherwise_exact_plan():
+    spec = b_spec(**dict(value_fields(), market=field(None, "unknown")))
+    p = plan_execution(spec)
+    assert p["status"] == "exact" and p["execution"]["preset_id"] == "hml_2x3"
+    (diff,) = [d for d in p["differences"] if d["field"] == "market_universe"]
+    assert (diff["paper"], diff["data"], diff["severity"]) == (None, "us", "unverified")
+
+
+@real
 def test_paper_sample_before_the_data_needs_confirmation():
     p = plan_execution(b_spec(**dict(value_fields(), sample_start=field("1926-01", "stated", 2, "1926"))))
     assert p["status"] == "approximate"
