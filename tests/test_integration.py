@@ -169,6 +169,45 @@ def test_unknown_market_is_unverified_and_does_not_block_an_otherwise_exact_plan
 
 
 @real
+def test_reversed_hml_direction_blocks_the_plan():
+    spec = b_spec(**dict(value_fields(), direction=field("low_minus_high", "stated", 2, "growth minus value")))
+    p = plan_execution(spec)
+    assert p["status"] == "unsupported" and p["execution"] is None and p["execution_spec"] is None
+    (diff,) = [d for d in p["differences"] if d["field"] == "direction"]
+    assert (diff["paper"], diff["data"], diff["severity"]) == ("low_minus_high", "high_minus_low", "blocking")
+
+
+@real
+def test_hml_without_direction_still_uses_the_standard_preset():
+    spec = b_spec(**dict(value_fields(), direction=field(None, "unknown")))
+    p = plan_execution(spec)
+    assert p["status"] == "exact" and p["execution"]["preset_id"] == "hml_2x3"
+
+
+@real
+def test_cma_low_minus_high_direction_matches():
+    fields = dict(value_fields(), factor_family=field("investment", "stated", 2, "CMA"),
+                  sort_variables=field(["size", "investment"], "stated", 2, "size and investment"),
+                  direction=field("low_minus_high", "stated", 2, "conservative minus aggressive"))
+    p = plan_execution(b_spec(**fields))
+    assert p["status"] == "exact" and p["execution"]["preset_id"] == "cma_2x3"
+
+
+@real
+@pytest.mark.parametrize("family,first_lag,last_lag,preset", [
+    ("short_term_reversal", 1, 1, "st_rev_2x3"), ("long_term_reversal", 60, 13, "lt_rev_2x3"),
+])
+def test_reversal_low_minus_high_direction_matches(family, first_lag, last_lag, preset):
+    p = plan_execution(b_spec(
+        factor_family=field(family, "stated", 2, "reversal"),
+        formation_start_lag=field(first_lag, "stated", 2, "ranking start"),
+        formation_end_lag=field(last_lag, "stated", 2, "ranking end"),
+        direction=field("low_minus_high", "stated", 2, "losers minus winners"),
+    ))
+    assert p["status"] == "exact" and p["execution"]["preset_id"] == preset
+
+
+@real
 def test_paper_sample_before_the_data_needs_confirmation():
     p = plan_execution(b_spec(**dict(value_fields(), sample_start=field("1926-01", "stated", 2, "1926"))))
     assert p["status"] == "approximate"
@@ -227,8 +266,18 @@ def test_ff1993_smb_is_exact_and_matches_the_official_series():
     assert outcome.reference_comparison.max_err_bps <= RULES["reference_comparison"]["tolerance_bps"]
 
 
+@real
+def test_smb_big_minus_small_direction_blocks_the_plan():
+    fields = dict(value_fields(), factor_family=field("size", "stated", 2, "SMB"),
+                  direction=field("high_minus_low", "stated", 2, "big minus small"))
+    p = plan_execution(b_spec(**fields))
+    assert p["status"] == "unsupported" and p["execution"] is None
+    (diff,) = [d for d in p["differences"] if d["field"] == "direction"]
+    assert (diff["paper"], diff["data"], diff["severity"]) == ("high_minus_low", "low_minus_high", "blocking")
+
+
 def one_way_fields(family: str, sort_var: str, weighting: str = "value", rebalancing: str = "annually in June",
-                   holding: int = 12) -> dict:
+                   holding: int = 12, direction: str = "low_minus_high") -> dict:
     return dict(
         factor_family=field(family, "stated", 2, "the anomaly"),
         sort_variables=field([sort_var], "stated", 2, "sorted into deciles"),
@@ -238,6 +287,7 @@ def one_way_fields(family: str, sort_var: str, weighting: str = "value", rebalan
         rebalancing=field(rebalancing, "stated", 2, "portfolios are formed"),
         holding_period_months=field(holding, "stated", 2, "held"),
         weighting=field(weighting, "stated", 2, "weighted returns"),
+        direction=field(direction, "stated", 2, direction),
         sample_start=field("1963-07", "stated", 2, "July 1963"), sample_end=field("1991-12", "stated", 2, "1991"),
     )
 
@@ -252,7 +302,8 @@ def one_way_fields(family: str, sort_var: str, weighting: str = "value", rebalan
     ("earnings_yield", "earnings_to_price", "equal", "annually in June", 12, "ep_decile_ew"),
 ])
 def test_new_one_way_factors_plan_exact_and_run_as_label_b(family, sort_var, weighting, rebalancing, holding, preset):
-    p = plan_execution(b_spec(**one_way_fields(family, sort_var, weighting, rebalancing, holding)))
+    direction = "high_minus_low" if family == "earnings_yield" else "low_minus_high"
+    p = plan_execution(b_spec(**one_way_fields(family, sort_var, weighting, rebalancing, holding, direction)))
     assert p["status"] == "exact" and p["execution"]["preset_id"] == preset, (p["status"], p["differences"])
     assert p["label_target"] == "B"  # no official series to validate against
     outcome, payload = run_execution_spec(ExecutionSpec.model_validate(p["execution_spec"]))

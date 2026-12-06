@@ -280,7 +280,7 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
     (c_verdict, label_target, candidates, execution_spec) for the report and the evals."""
     from factorrepro import bridge
     from factorrepro.compatibility import _unknown_required, check_compatibility, load_rules
-    from factorrepro.engine import capability
+    from factorrepro.engine import capability, constructions
 
     rules = rules or load_rules()
     c_spec, notes = bridge.to_c_spec(spec)
@@ -298,12 +298,23 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
                                 "in the current data library.")
 
     market_diffs = _market_differences(c_spec.definition.market_universe)
+    paper_direction = c_spec.definition.direction
+    preset_defs = constructions.list_presets()
     checked = []
     for i, pid in enumerate(presets):
         cap = capability.preset_capability(pid)
         report = check_compatibility(c_spec, cap, rules)
         window, wdiffs = sample_window(c_spec, cap, start, end)
-        report = _with_extra_diffs(report, market_diffs + wdiffs)
+        extra_diffs = market_diffs + wdiffs
+        # SMB's custom legs buy the three small portfolios and sell the three big ones.
+        preset_direction = "low_minus_high" if pid == "smb_2x3" else preset_defs[pid].get("direction")
+        if paper_direction and preset_direction and paper_direction != preset_direction:
+            extra_diffs.append(DiffItem(
+                field="direction", spec_value=paper_direction, data_value=preset_direction,
+                severity=DiffSeverity.FATAL,
+                evidence="The available construction buys and sells the opposite legs.",
+            ))
+        report = _with_extra_diffs(report, extra_diffs)
         n_real = sum(d.severity != DiffSeverity.INFORMATIONAL for d in report.diffs)
         checked.append(((_RANK[report.verdict], n_real, i), pid, cap, report, window))
     _, pid, cap, report, window = min(checked, key=lambda c: c[0])
