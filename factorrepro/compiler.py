@@ -274,6 +274,24 @@ def _with_extra_diffs(report: DiffReport, extra: list) -> DiffReport:
                                      "can_execute_without_confirmation": verdict == Verdict.EXACT})
 
 
+def _direction_difference(pid: str, paper: str, preset: str) -> DiffItem:
+    """The paper reports the opposite spread of the preset (e.g. high-minus-low volatility).
+
+    The same legs with swapped signs give exactly the paper's spread, so this never blocks. A preset with an
+    official series keeps its own sign (so the reference check still means something) and asks the user to
+    accept that; a preset without one is simply built in the paper's direction."""
+    from factorrepro.engine import reference
+
+    if reference.preset_reference(pid) is not None:
+        return DiffItem(field="direction", spec_value=paper, data_value=preset, severity=DiffSeverity.CONFIRMABLE,
+                        evidence=f"The paper reports {paper.replace('_', ' ')}; the official series is "
+                                 f"{preset.replace('_', ' ')}. It is computed and checked in the official "
+                                 "direction, so the paper's spread is this series with the sign flipped.")
+    return DiffItem(field="direction", spec_value=paper, data_value=preset, severity=DiffSeverity.INFORMATIONAL,
+                    evidence=f"Built as {paper.replace('_', ' ')}, as the paper reports it "
+                             "(the library's legs with the signs swapped).")
+
+
 def _plan_difference(diff: DiffItem) -> dict:
     return {"field": diff.field, "paper": _jsonable(diff.spec_value), "data": _jsonable(diff.data_value),
             "severity": _SEVERITY[diff.severity], "detail": diff.evidence}
@@ -333,11 +351,7 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
         # SMB's custom legs buy the three small portfolios and sell the three big ones.
         preset_direction = "low_minus_high" if pid == "smb_2x3" else preset_defs[pid].get("direction")
         if paper_direction and preset_direction and paper_direction != preset_direction:
-            extra_diffs.append(DiffItem(
-                field="direction", spec_value=paper_direction, data_value=preset_direction,
-                severity=DiffSeverity.FATAL,
-                evidence="The available construction buys and sells the opposite legs.",
-            ))
+            extra_diffs.append(_direction_difference(pid, paper_direction, preset_direction))
         report = _with_extra_diffs(report, extra_diffs)
         n_real = sum(d.severity != DiffSeverity.INFORMATIONAL for d in report.diffs)
         checked.append(((_RANK[report.verdict], n_real, i), pid, cap, report, window))
@@ -356,10 +370,20 @@ def plan_execution(spec, start: Optional[str] = None, end: Optional[str] = None,
     if report.verdict == Verdict.NOT_FEASIBLE:
         return out
     ex = compile_execution(c_spec, cap, report, None, rules, preset_id=pid, date_range=window, preview=True)
+    execution = {"preset_id": pid, "dataset_id": ex.dataset_id,
+                 "legs": [{"column": l.column, "weight": l.signed_weight} for l in ex.construction.legs],
+                 "start": ex.date_range.start, "end": ex.date_range.end}
+    if any(d.field == "direction" and d.severity == DiffSeverity.INFORMATIONAL for d in report.diffs):
+        # No official series to protect: build the spread the way the paper reports it (same legs, signs swapped).
+        execution = dict(execution, preset_id=None, flipped_from=pid, construction_id=f"{pid}_reversed",
+                         legs=[{"column": l["column"], "weight": -l["weight"]} for l in execution["legs"]])
+        ex = ex.model_copy(update={
+            "preset_id": None,
+            "construction": ex.construction.model_copy(update={
+                "fn_name": f"{pid}_reversed",
+                "legs": [l.model_copy(update={"signed_weight": -l.signed_weight}) for l in ex.construction.legs]})})
     out.update(
-        execution={"preset_id": pid, "dataset_id": ex.dataset_id,
-                   "legs": [{"column": l.column, "weight": l.signed_weight} for l in ex.construction.legs],
-                   "start": ex.date_range.start, "end": ex.date_range.end},
+        execution=execution,
         requires_confirmation=report.verdict == Verdict.APPROXIMATION_REQUIRED,
         label_target=ex.label_target,
         execution_spec=ex.model_dump(mode="json"),

@@ -567,6 +567,8 @@ const C_TO_B = {frequency:["frequency"], sort_variable:["sort_variables"], n_gro
   rebalance_frequency:["rebalancing"], market_universe:["market"], sample_window:["sample_start","sample_end"],
   holding_months:["holding_period_months"]};
 const CHECKED = new Set(Object.values(C_TO_B).flat());
+// A preset built in the paper's opposite direction comes back as flipped_from (same legs, signs swapped).
+const presetName = ex => ex ? (ex.preset_id || (ex.flipped_from ? ex.flipped_from + " (reversed)" : "")) : "";
 const LABEL_TEXT = {A:"Rebuilt and matches the official series", B:"Rebuilt; no official series to compare with",
   C:"Approximate: ran a substitute you approved", D:"Not run; see what is missing"};
 
@@ -760,7 +762,7 @@ function renderSummary() {
   const nd = p ? Object.keys(diffsByRow()).length + (p.differences || []).filter(d => !C_TO_B[d.field]).length : 0;
   st.push(S.phase === "plan" ? ["active", "Match to data", "checking datasets…"]
     : !p ? ["", "Match to data", "waiting"]
-    : p.status === "exact" ? ["done", "Match to data", `exact · ${p.execution && p.execution.preset_id || "custom"}`]
+    : p.status === "exact" ? ["done", "Match to data", `exact · ${presetName(p.execution) || "custom"}`]
     : p.status === "approximate" ? ["warn", "Match to data", `${nd} difference${nd === 1 ? "" : "s"}` + (pay ? ", approved" : " to approve")]
     : p.status === "needs_information" ? ["warn", "Match to data", "missing: " + (p.missing || []).map(m => FIELD_LABEL[m] || m).join(", ")]
     : ["fail", "Match to data", "not possible with this data"]);
@@ -795,7 +797,7 @@ function renderSummary() {
   } else if (r && r.status === "cancelled") { L = "D"; h1 = "Cancelled"; h2 = "The approximate plan was not run."; }
   else if (r && r.status === "failed") { L = "✕"; lc = "lab-X"; h1 = "Computation failed"; h2 = r.error || ""; }
   else if (p && p.status === "approximate") { L = "?"; lc = "lab-C"; h1 = "Waiting for your approval";
-    h2 = `The closest data (${p.execution && p.execution.preset_id}) differs from the paper in ${nd} field${nd === 1 ? "" : "s"}: ` +
+    h2 = `The closest data (${presetName(p.execution)}) differs from the paper in ${nd} field${nd === 1 ? "" : "s"}: ` +
       Object.keys(diffsByRow()).map(f => FIELD_LABEL[f] || f).join(", ") + ". Review them in the table, then approve or cancel in the plan."; }
   else if (p && p.status === "needs_information") { L = "D"; h1 = "Needs information";
     h2 = "The paper does not state: " + (p.missing || []).map(m => FIELD_LABEL[m] || m).join(", ") + ". Fill it in (edit) and the match runs again."; }
@@ -1188,8 +1190,8 @@ async function doPlan() {
     S.planWindow = dates;
     const P = S.plan, nd = (P.differences || []).length, nc = (P.candidates || []).length;
     actEnd(prow, P.status === "exact" ? "done" : P.status === "approximate" ? "warn" : P.status === "unsupported" ? "fail" : "warn",
-      `${nc} dataset${nc === 1 ? "" : "s"} checked → ` + ({exact:`exact match: ${P.execution && P.execution.preset_id}`,
-        approximate:`closest is ${P.execution && P.execution.preset_id}, ${nd} difference${nd === 1 ? "" : "s"}`,
+      `${nc} dataset${nc === 1 ? "" : "s"} checked → ` + ({exact:`exact match: ${presetName(P.execution)}`,
+        approximate:`closest is ${presetName(P.execution)}, ${nd} difference${nd === 1 ? "" : "s"}`,
         needs_information:"the paper leaves out: " + (P.missing || []).map(m => FIELD_LABEL[m] || m).join(", "),
         unsupported:"no dataset can build it"}[P.status] || P.status));
     if (P.status === "approximate") ACT.open.wait = actAdd("You", "Waiting for you to approve or cancel the differences (Plan, step 2)", {state:"wait"});
@@ -1227,7 +1229,7 @@ function renderPlan() {
       el("th", {text:"Field"}), el("th", {text:"Paper"}), el("th", {text:"Data"}), el("th", {text:"Effect"}))), tb)));
   }
   if ((p.candidates || []).length) {
-    const chosen = p.execution && p.execution.preset_id;
+    const chosen = p.execution && (p.execution.preset_id || p.execution.flipped_from);
     body.append(el("div", {class:"cands"}, el("span", {class:"muted", style:"align-self:center", text:"Datasets checked:"}),
       ...p.candidates.map(c => el("span", {class:"cand" + (c.preset_id === chosen ? " chosen" : "")},
         el("code", {text:c.preset_id}), ` · ${c.verdict.replace("_"," ")}` + (c.differences ? ` · ${c.differences} diff` : "")))));
@@ -1235,7 +1237,7 @@ function renderPlan() {
   if (p.execution) {
     const ex = p.execution;
     body.append(el("p", {class:"muted", style:"margin:10px 0 0"},
-      `Plan: ${ex.preset_id || "custom legs"} on ${ex.dataset_id}, ${ex.start || "first month"} to ${ex.end || "last month"}; legs `,
+      `Plan: ${presetName(ex) || "custom legs"} on ${ex.dataset_id}, ${ex.start || "first month"} to ${ex.end || "last month"}; legs `,
       ex.legs.map(l => `${l.weight > 0 ? "+" : "−"}${Math.abs(l.weight)} ${l.column}`).join(", ") + "."));
   }
   if (p.status === "approximate") {

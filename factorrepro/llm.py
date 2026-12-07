@@ -97,7 +97,11 @@ def parse_json_object(text: str) -> dict:
     try:
         obj = json.loads(t)
     except json.JSONDecodeError as e:
-        raise LLMError(f"model reply is not valid JSON ({e}): {text[:200]!r}") from e
+        # A complete object followed by stray text (seen: an extra "}" after the object) is still usable.
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(t)
+        except json.JSONDecodeError:
+            raise LLMError(f"model reply is not valid JSON ({e}): {text[:200]!r}") from e
     if not isinstance(obj, dict):
         raise LLMError("model reply is JSON but not an object")
     return obj
@@ -181,7 +185,27 @@ class LiteLLMClient:
             if usage is not None:
                 rec.input_tokens = getattr(usage, "prompt_tokens", None)
                 rec.output_tokens = getattr(usage, "completion_tokens", None)
-            return parse_json_object(text)
+            try:
+                return parse_json_object(text)
+            except LLMError as bad:
+                # A malformed reply is usually a one-off: ask once more if the time budget allows.
+                left = self._time_left()
+                if left is not None and left < self.min_attempt_s:
+                    raise
+                rec.retry_errors.append(f"invalid JSON: {str(bad)[:80]}")
+                rec.attempts += 1
+                resp = litellm.completion(
+                    model=self.model,
+                    messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                    response_format={"type": "json_object"},
+                    timeout=self.timeout if left is None else max(1.0, min(self.timeout, left)),
+                    num_retries=0, drop_params=True, **kwargs,
+                )
+                usage = getattr(resp, "usage", None)
+                if usage is not None:
+                    rec.input_tokens = (rec.input_tokens or 0) + (getattr(usage, "prompt_tokens", None) or 0)
+                    rec.output_tokens = (rec.output_tokens or 0) + (getattr(usage, "completion_tokens", None) or 0)
+                return parse_json_object(resp.choices[0].message.content or "")
         except LLMError as e:
             rec.ok, rec.error = False, str(e)
             raise

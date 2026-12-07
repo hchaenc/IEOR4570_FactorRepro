@@ -114,3 +114,23 @@ def test_retry_notes_show_up_in_the_trace(fake_litellm, waits):
     notes = _retry_notes(c.calls)
     assert len(notes) == 1 and notes[0]["agent"] == "Critic" and notes[0]["name"] == "model_retry"
     assert "2 attempts" in notes[0]["result"] and "429 rate limit" in notes[0]["result"]
+
+
+def test_object_followed_by_a_stray_brace_is_accepted(fake_litellm, waits):
+    fake_litellm.script = [_reply('{"action": "search", "query": "NYSE AMEX"}\n}')]
+    assert _client().json("s", "u", purpose="extract") == {"action": "search", "query": "NYSE AMEX"}
+
+
+def test_unparseable_reply_is_asked_once_more(fake_litellm, waits):
+    fake_litellm.script = [_reply("not json at all {"), _reply('{"ok": true}')]
+    c = _client()
+    assert c.json("s", "u", purpose="extract") == {"ok": True}
+    rec = c.calls[-1]
+    assert rec.ok and rec.attempts == 2 and rec.retry_errors[0].startswith("invalid JSON")
+    assert (rec.input_tokens, rec.output_tokens) == (20, 10)
+
+
+def test_two_unparseable_replies_fail(fake_litellm, waits):
+    fake_litellm.script = [_reply("nope"), _reply("still nope")]
+    with pytest.raises(LLMError, match="no JSON object"):
+        _client().json("s", "u", purpose="extract")

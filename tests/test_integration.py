@@ -169,12 +169,14 @@ def test_unknown_market_is_unverified_and_does_not_block_an_otherwise_exact_plan
 
 
 @real
-def test_reversed_hml_direction_blocks_the_plan():
+def test_reversed_hml_direction_asks_for_approval_and_keeps_the_official_sign():
     spec = b_spec(**dict(value_fields(), direction=field("low_minus_high", "stated", 2, "growth minus value")))
     p = plan_execution(spec)
-    assert p["status"] == "unsupported" and p["execution"] is None and p["execution_spec"] is None
+    assert p["status"] == "approximate" and p["requires_confirmation"]
+    assert p["execution"]["preset_id"] == "hml_2x3"  # still checked against the official HML
     (diff,) = [d for d in p["differences"] if d["field"] == "direction"]
-    assert (diff["paper"], diff["data"], diff["severity"]) == ("low_minus_high", "high_minus_low", "blocking")
+    assert (diff["paper"], diff["data"], diff["severity"]) == ("low_minus_high", "high_minus_low", "approximation")
+    assert "sign flipped" in diff["detail"]
 
 
 @real
@@ -293,13 +295,42 @@ def test_ff1993_smb_is_exact_and_matches_the_official_series():
 
 
 @real
-def test_smb_big_minus_small_direction_blocks_the_plan():
+def test_smb_big_minus_small_direction_asks_for_approval():
     fields = dict(value_fields(), factor_family=field("size", "stated", 2, "SMB"),
                   direction=field("high_minus_low", "stated", 2, "big minus small"))
     p = plan_execution(b_spec(**fields))
-    assert p["status"] == "unsupported" and p["execution"] is None
+    assert p["status"] == "approximate" and p["execution"]["preset_id"] == "smb_2x3"
     (diff,) = [d for d in p["differences"] if d["field"] == "direction"]
-    assert (diff["paper"], diff["data"], diff["severity"]) == ("high_minus_low", "low_minus_high", "blocking")
+    assert (diff["paper"], diff["data"], diff["severity"]) == ("high_minus_low", "low_minus_high", "approximation")
+
+
+@real
+def test_high_minus_low_volatility_is_built_in_the_papers_direction():
+    """Ang et al. (2006) report high minus low idiosyncratic volatility; the decile preset is low minus high.
+    With no official series, the spread is built the paper's way instead of being refused."""
+    from factorrepro.orchestrator import execute
+    from factorrepro.engine import constructions
+
+    spec = b_spec(factor_family=field("idiosyncratic_volatility", "stated", 2, "idiosyncratic volatility"),
+                  sort_variables=field(["idiosyncratic_volatility"], "stated", 2, "sorted on idiosyncratic volatility"),
+                  sort_shape=field("10", "stated", 2, "ten portfolios"),
+                  breakpoints=field("NYSE deciles", "stated", 2, "NYSE decile breakpoints"),
+                  formation_start_lag=field(None, "unknown"), formation_end_lag=field(None, "unknown"),
+                  direction=field("high_minus_low", "stated", 2, "high minus low volatility"))
+    p = plan_execution(spec)
+    assert p["status"] != "unsupported" and p["execution"]["preset_id"] is None
+    pid = p["execution"]["flipped_from"]
+    (diff,) = [d for d in p["differences"] if d["field"] == "direction"]
+    assert diff["severity"] == "unverified"
+    base = {l.column: l.weight for l in constructions.spec_from_preset(pid).legs}
+    assert {l["column"]: l["weight"] for l in p["execution"]["legs"]} == {c: -w for c, w in base.items()}
+    if p["status"] == "exact":
+        p["plan_hash"] = "h"
+        r = execute(spec, p)
+        std = constructions.compute_long_short(constructions.spec_from_preset(pid)).series
+        assert r["label"] == "B"
+        first = r["payload"]["series"][0]
+        assert first["return"] == pytest.approx(-float(std[first["month"]]))
 
 
 def one_way_fields(family: str, sort_var: str, weighting: str = "value", rebalancing: str = "annually in June",
