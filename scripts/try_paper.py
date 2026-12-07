@@ -1,6 +1,6 @@
 """Owner: B. Run the real pipeline on one paper from the command line (no web page needed).
 
-    uv run python scripts/try_paper.py papers/jegadeesh_titman_1993.pdf --goal "Rebuild the momentum factor"
+    uv run python scripts/try_paper.py papers/jt1993.pdf --goal "Rebuild the momentum factor"
     uv run python scripts/try_paper.py papers/ff1993.pdf --goal "HML value factor" --start 1963-07 --end 1991-12
     uv run python scripts/try_paper.py papers/x.pdf --goal "..." --no-critic --out runs/x.json
 
@@ -89,4 +89,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")
     raise SystemExit(main())

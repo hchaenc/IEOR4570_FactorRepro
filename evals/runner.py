@@ -118,9 +118,7 @@ def run_task(task: dict, rules: dict) -> dict:
 
     verdict = state.verdict.value if state.verdict else None
     label = label_result.label.value if label_result else None
-    correct = task.get("expected_verdict") == verdict and (
-        task.get("expected_label") is None or task.get("expected_label") == label
-    )
+    correct = task["expected_verdict"] == verdict and task["expected_label"] == label
     return {
         "task_id": task["task_id"],
         "fixture": task["fixture"],
@@ -138,7 +136,7 @@ def run_task(task: dict, rules: dict) -> dict:
     }
 
 
-def main() -> None:
+def main() -> int:
     rules = load_rules()
     tasks = _load_yaml(TASKS_FILE)["tasks"]
     records = [run_task(t, rules) for t in tasks]
@@ -148,7 +146,8 @@ def main() -> None:
     summary = summarize(records)
     write_outputs(records, summary, OUTPUTS_DIR)
     print(json.dumps(summary, indent=2))
+    return int(bool(summary["failures"]))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,6 +1,4 @@
-# C6 skeleton: run the C-side test suite on every push/PR.
-# The build-and-deploy job (Cloud Run + GitHub auto deploy) is enabled after
-# B's app.py skeleton merges; it stays commented until then.
+# Cloud Run continuous deployment uses a Cloud Build repository trigger.
 name: ci
 
 on:
@@ -16,11 +14,5 @@ jobs:
       - run: uv python install 3.12
       - run: uv sync --frozen
       - run: uv run pytest -q
+      - run: uv run python -m evals.runner
       - run: uv run python -m factorrepro.engine.selfcheck
-
-  # deploy:
-  #   needs: test
-  #   # Cloud Run deploy steps go here once app.py exists:
-  #   # - google-github-actions/auth with workload identity federation
-  #   # - google-github-actions/deploy-cloudrun with region/service name
-  #   # - the service must listen on ${PORT} (see Dockerfile)

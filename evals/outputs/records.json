@@ -67,6 +67,7 @@
   ],
   "summary": {
     "n_tasks": 4,
+    "fixture_passes": 4,
     "counts_by_label": {
       "A": 1,
       "none": 1,
@@ -89,13 +90,6 @@
       "denominator": 3,
       "value": 1.0
     },
-    "failures": [
-      {
-        "task_id": "T-F4",
-        "verdict": "exact",
-        "label": "FAILURE",
-        "final_step": "labeled"
-      }
-    ]
+    "failures": []
   }
 }
