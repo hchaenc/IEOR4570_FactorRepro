@@ -1,0 +1,10 @@
+paper,run,status,label,approved,family,family_ok,direction,direction_ok,lags,lags_ok,preset,preset_ok,label_ok,all_ok,unknown_fields,unverified_quotes,critic_verdict,critic_changes,plan_status,differences,validated,ref_max_err_bps,ref_mean_err_bps,seconds,t_extract,t_critic,t_plan,t_compute,llm_calls,input_tokens,output_tokens,retries,cost_usd,error
+ST_Rev-example.pdf,1,completed,A,False,short_term_reversal,True,low_minus_high,,1/1,True,st_rev_2x3,True,,True,0,0,revise,2,exact,0,True,1.0,0.294,64.7,14.032,50.078,0.475,0.061,4,48588,22130,0,,
+ST_Rev-example.pdf,2,completed,A,False,short_term_reversal,True,low_minus_high,,1/1,True,st_rev_2x3,True,,True,0,2,ok,0,exact,0,True,1.0,0.294,20.9,15.837,5.014,0.003,0.049,2,23351,7526,0,,
+ST_Rev-example.pdf,3,completed,A,False,short_term_reversal,True,low_minus_high,,1/1,True,st_rev_2x3,True,,True,0,0,ok,0,exact,0,True,1.0,0.294,17.3,6.975,10.242,0.007,0.067,2,23121,5103,0,,
+jt1993.pdf,1,completed,C,True,momentum,True,high_minus_low,True,6/1,,mom_decile_ew,,,True,0,0,revise,0,approximate,3,False,,,47.1,22.273,24.734,0.008,0.062,8,59888,12684,0,,
+jt1993.pdf,2,completed,C,True,momentum,True,high_minus_low,True,6/1,,mom_decile_ew,,,True,0,0,revise,1,approximate,4,False,,,36.1,13.732,22.33,0.008,0.062,4,30277,9630,0,,
+jt1993.pdf,3,completed,C,True,momentum,True,high_minus_low,True,6/1,,mom_decile_ew,,,True,0,0,revise,1,approximate,3,False,,,42.4,22.243,20.093,0.004,0.043,6,44782,10959,0,,
+Low-Volatility-example.pdf,1,completed,C,True,idiosyncratic_volatility,True,high_minus_low,,None/None,,,,,True,3,0,ok,0,approximate,2,False,,,43.8,34.841,8.903,0.008,0.06,6,50345,4311,0,,
+Low-Volatility-example.pdf,2,completed,C,True,idiosyncratic_volatility,True,high_minus_low,,None/None,,,,,True,3,0,ok,0,approximate,2,False,,,44.1,32.989,11.021,0.003,0.04,4,32461,5486,0,,
+Low-Volatility-example.pdf,3,completed,C,True,idiosyncratic_volatility,True,high_minus_low,,1/0,,,,,True,0,0,revise,2,approximate,2,False,,,76.1,21.901,54.16,0.007,0.059,7,58541,8146,0,,

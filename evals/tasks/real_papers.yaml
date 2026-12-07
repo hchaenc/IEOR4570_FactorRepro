@@ -1,0 +1,63 @@
+# Gold answers for the real-paper eval (evals/real_papers.py).
+# Only fields we are sure of are listed. A field left out is not scored.
+# PLEASE CHECK each entry against the paper before quoting numbers in DESIGN.md.
+#   family          expected factor_family
+#   direction       expected direction (high_minus_low / low_minus_high), optional
+#   lags            [formation_start_lag, formation_end_lag], optional
+#   preset          preset the plan should pick, optional
+#   label           expected final label (A/B/C/D) after auto-approval, optional
+papers:
+  - file: HML-example.pdf
+    goal: Rebuild the value factor (HML)
+    family: value
+    direction: high_minus_low
+    preset: hml_2x3
+    label: A
+  - file: Momentum-example.pdf
+    goal: Rebuild the momentum factor
+    family: momentum
+    direction: high_minus_low
+    lags: [12, 2]
+  - file: RMW-example.pdf
+    goal: Rebuild the profitability factor (RMW)
+    family: profitability
+    direction: high_minus_low
+    preset: rmw_2x3
+  - file: CMA-example.pdf
+    goal: Rebuild the investment factor (CMA)
+    family: investment
+    preset: cma_2x3
+  - file: ST_Rev-example.pdf
+    goal: Rebuild the short-term reversal factor
+    family: short_term_reversal
+    lags: [1, 1]
+    preset: st_rev_2x3
+  - file: LT_Rev-example.pdf
+    goal: Rebuild the long-term reversal factor
+    family: long_term_reversal
+    lags: [60, 13]
+    preset: lt_rev_2x3
+  - file: ff1993.pdf
+    goal: Rebuild the value factor (HML)
+    family: value
+    direction: high_minus_low
+    preset: hml_2x3
+  - file: jt1993.pdf
+    goal: Rebuild the momentum factor
+    family: momentum
+    direction: high_minus_low
+  - file: Accruals-example.pdf
+    goal: Rebuild the accruals factor
+    family: accruals
+  - file: Beta-example.pdf
+    goal: Rebuild the low-beta factor
+    family: low_beta
+  - file: Earnings-Price-example.pdf
+    goal: Rebuild the earnings-to-price factor
+    family: earnings_yield
+  - file: Low-Volatility-example.pdf
+    goal: Rebuild the idiosyncratic volatility factor
+    family: idiosyncratic_volatility
+  - file: Net-Share-Issues-example.pdf
+    goal: Rebuild the net share issuance factor
+    family: net_issuance
